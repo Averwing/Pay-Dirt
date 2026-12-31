@@ -1,0 +1,103 @@
+# Sends a new version to CurseForge, then adds it to the Releases page on GitHub.
+# It runs when main changes, and uploads only if PayDirt.toc has a version that was not released before.
+# So: only put a new version on main when it should go out to players.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check the version
+        id: check
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+        run: |
+          version=$(sed -n 's/^## Version: *//p' PayDirt.toc | tr -d '\r ')
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]\.[0-9]$ ]]; then
+            echo "::error::PayDirt.toc needs a version like 1.0.5; after 1.0.9 comes 1.1.0"; exit 1
+          fi
+          if [ "$version" = 1.0.4 ]; then
+            echo "v1.0.4 was uploaded by hand, before this was set up. Nothing to do."
+            echo "tag=" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ -n "$(git tag -l "v$version")" ]; then
+            echo "v$version was already released. Nothing to do."
+            echo "tag=" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if ! grep -q "^## v$version\b" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no notes for v$version"; exit 1
+          fi
+          if ! grep -q '^## X-Curse-Project-ID: *[0-9]' PayDirt.toc; then
+            echo "::error::PayDirt.toc has no CurseForge project ID"; exit 1
+          fi
+          if [ -z "$CF_API_KEY" ]; then
+            echo "::error::The CF_API_KEY secret is missing"; exit 1
+          fi
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Take only this version's notes
+        if: steps.check.outputs.tag != ''
+        env:
+          TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          # everything under this version's heading, up to the next version, without the "Release name" line
+          awk -v tag="$TAG" '
+            { sub(/\r$/, "") }
+            /^## / { on = ($2 == tag); next }
+            on && /^\*\*Release name:/ { next }
+            on && (started || NF) { started = 1; print }
+          ' CHANGELOG.md > RELEASE_NOTES.md
+          if ! grep -q '[^[:space:]]' RELEASE_NOTES.md; then
+            echo "::error::The notes for $TAG are empty"; exit 1
+          fi
+          cat RELEASE_NOTES.md
+
+      - name: Upload to CurseForge
+        if: steps.check.outputs.tag != ''
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          TAG: ${{ steps.check.outputs.tag }}
+          skip_invalid: "true" # keeps the spaces in the release name
+        run: |
+          # a pasted secret often ends in a line break, which breaks the upload
+          CF_API_KEY=$(printf %s "$CF_API_KEY" | tr -d '[:space:]'); export CF_API_KEY
+          echo "::add-mask::$CF_API_KEY"
+          git clone -q --depth 1 --branch v2 https://github.com/BigWigsMods/packager "$RUNNER_TEMP/packager"
+          git tag "$TAG"
+          # the packager uploads only for tags, so tell it which one this is
+          GITHUB_REF="refs/tags/$TAG" GITHUB_REF_NAME="$TAG" \
+            bash "$RUNNER_TEMP/packager/release.sh" -g forever -n "PayDirt-{project-version}:Pay Dirt! {project-version}"
+
+      - name: Remember that it was released
+        if: steps.check.outputs.tag != ''
+        env:
+          TAG: ${{ steps.check.outputs.tag }}
+        run: git push origin "refs/tags/$TAG"
+
+      - name: Add it to the Releases page
+        if: steps.check.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          {
+            cat RELEASE_NOTES.md
+            printf '\n---\n\n**To install:** close the game, download **PayDirt.zip** below, and put the `PayDirt` folder from inside it in `World of Warcraft/_forever_/Interface/AddOns/`. Or [get it on CurseForge](https://www.curseforge.com/wow/addons/pay-dirt).\n\n**Support:** this addon is free. If you would like to support it: [Buy Me a Coffee](https://buymeacoffee.com/averwing) or [PayPal](https://www.paypal.com/donate/?hosted_button_id=J88WP3MDSR8EW).\n'
+          } > "$RUNNER_TEMP/notes.md"
+          cp .release/PayDirt-*.zip "$RUNNER_TEMP/PayDirt.zip"
+          gh release create "$TAG" "$RUNNER_TEMP/PayDirt.zip" --verify-tag --latest --title "Pay Dirt! $TAG" --notes-file "$RUNNER_TEMP/notes.md"

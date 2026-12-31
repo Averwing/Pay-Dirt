@@ -1,0 +1,24 @@
+## Interface: 16001
+## Title: Pay Dirt!
+## Notes: Tells you where to farm gold right now, for your level, class and professions.
+## Version: 1.0.4
+## X-Curse-Project-ID: 1919899
+## Category: Professions
+## IconTexture: Interface\AddOns\PayDirt\Textures\Icon
+## OptionalDeps: Auctionator, TomTom, QuestieDB, PackRat, LongOverdue, OpenMap
+## SavedVariables: PayDirtDB
+## SavedVariablesPerCharacter: PayDirtCharDB
+## AddonCompartmentFunc: PayDirt_OnCompartmentClick
+
+Data.lua
+Routes.lua
+Weekly.lua
+Core.lua
+Skin.lua
+Dusty.lua
+Trail.lua
+Spots.lua
+Share.lua
+UI.lua
+Tour.lua
+Minimap.lua

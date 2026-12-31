@@ -1,0 +1,47 @@
+# Pay Dirt! - Changelog
+
+## v1.0.4
+
+**Release name:** Pay Dirt! v1.0.4
+
+- The Herbs, Ore and Skins buttons now only show if your character has Herbalism, Mining or Skinning. Learn one and its button appears.
+- Fixed: spots for gathering professions you don't have no longer show up in the lists.
+- Tick Show locked to see everything again.
+
+## v1.0.3
+
+**Release name:** Pay Dirt! v1.0.3
+
+- New: leather, cloth and fish. With Pack Rat installed, /paydirt spots names the zones where Pack Rat counted the most finds.
+- New: you can type an item's name, such as /paydirt spots tin ore. Capital letters don't matter, and it finds items you haven't seen yet.
+- Farm spots now show on OpenMap's stitched map.
+- A trail and farm spots no longer show at the same time: showing one puts the other away. /paydirt hide clears both.
+- Fixed: farm spots in a zone could be left out without a word. Zones are now matched by their number, and dungeons that have the item are named too.
+- Fixed: Bronze Bar now has farm spots, the same as Tin Ore.
+
+## v1.0.2
+
+**Release name:** Pay Dirt! v1.0.2
+
+- New: see where to farm any material on your map. Type /paydirt spots and shift-click an item, such as Thorium Ore, Dreamfoil or Essence of Fire. Every place it can appear shows on the world map and the minimap, and a note names the best zones.
+- Herbs and ore show where they grow; elementals and other drops show the creatures that drop them. Type /paydirt spots on its own to put them away.
+- Pack Rat's What to buy tab has a small map button that does the same.
+
+## v1.0.1
+
+**Release name:** Pay Dirt! v1.0.1
+
+- New: Dusty shows you round the first time you open the window. He points at each button and tells you what it does. Type /paydirt tour to see it again.
+- The tour asks if you want to share ore and herb spots, gold an hour and trails with other Pay Dirt! players. Nothing is sent before you have seen it.
+
+## v1.0.0
+
+**Release name:** Pay Dirt! v1.0.0
+
+- First release. Suggests gold farming spots for your level, class, professions and faction, from level 10 to 60.
+- This week: the best places to farm right now, refreshed with each update.
+- Draws the trail to walk on the world map and minimap, with the ore and herb spots along it. Mount Hyjal follows the road. A note on the map says what each color means.
+- Shows the way to the trail over ground that Pack Rat and Long Overdue have learned.
+- Shares ore and herb spots, gold an hour and good trails with other Pay Dirt! players. No names are kept or passed on. /paydirt share turns it off.
+- Times your own runs and ranks spots by what you really earned.
+- Meet Dusty, the prospector who runs the mine.

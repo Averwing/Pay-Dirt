@@ -1,0 +1,237 @@
+local _, ns = ...
+local ROW, SEEN = 50, 6
+local ICON = { herb = 0, ore = 1, skin = 2, mob = 3, dungeon = 4 }
+local TABS = { { nil, "All", 46 }, { "week", "This week", 86 }, { "mob", "Mobs", 60 }, { "herb", "Herbs", 60 }, { "ore", "Ore", 50 }, { "skin", "Skins", 58 }, { "dungeon", "Dungeons", 86 } }
+local win, rows, tabs, list, offset = nil, {}, {}, {}, 0
+local kind, showAll
+
+local function gold(n) return n < 1 and ("%ds"):format(n * 100) or (n % 1 == 0 and "%d" or "%.1f"):format(n) end
+local function published(s)
+  if (s.hi or s.lo) < 1 then return gold(s.hi or s.lo) end
+  return s.hi and s.hi ~= s.lo and (gold(s.lo) .. "-" .. gold(s.hi) .. "g") or (gold(s.lo) .. "g")
+end
+
+local function tip(row)
+  local s = row.spot
+  GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+  GameTooltip:SetText(s.name .. ", " .. s.zone)
+  if row.why then GameTooltip:AddLine("This week: " .. row.why, 1, .82, 0, true) end
+  GameTooltip:AddLine("Loot: " .. s.loot, 1, 1, 1, true)
+  GameTooltip:AddLine("Published: " .. published(s) .. " an hour, " .. ns.DATA_DATE, 1, 1, 1, true)
+  if s.timed then GameTooltip:AddLine("One player's timed run, so it ranks at half value.", 1, .6, .2, true) end
+  local own, seconds = ns.Own(s)
+  if own then GameTooltip:AddLine(("Yours: %s an hour over %d min"):format(ns.Coins(own), seconds / 60), .4, 1, .4) end
+  local others, miners = ns.Others(s)
+  if others then GameTooltip:AddLine(("Other miners: %s an hour (%d %s)"):format(ns.Coins(others), miners, miners == 1 and "miner" or "miners"), .5, .85, 1) end
+  if s.note then GameTooltip:AddLine(s.note, 1, .82, 0, true) end
+  if row.blocked then GameTooltip:AddLine(row.blocked, 1, .4, .35, true) end
+  GameTooltip:Show()
+end
+
+local function makeRow(i)
+  local r = CreateFrame("Frame", nil, win)
+  r:SetSize(562, ROW - 2)
+  r:SetPoint("TOPLEFT", 22, -204 - (i - 1) * ROW)
+  r:EnableMouse(true)
+  local bg = r:CreateTexture(nil, "BACKGROUND")
+  bg:SetAllPoints()
+  bg:SetColorTexture(1, .8, .5, i % 2 == 0 and .04 or .1)
+  r.num = ns.Text(r, 18, ns.GOLD, nil, nil, nil, true)
+  r.num:SetPoint("CENTER", r, "LEFT", 18, 0)
+  r.icon = ns.Texture(r:CreateTexture(nil, "ARTWORK"), "Icons")
+  r.icon:SetSize(36, 36)
+  r.icon:SetPoint("LEFT", 36, 0)
+  r.name = ns.Text(r, 18, ns.CREAM, 82, -5, nil, true)
+  r.sub = ns.Text(r, 14, ns.SOFT, 82, -27)
+  for _, t in ipairs({ r.name, r.sub }) do t:SetWidth(262) t:SetWordWrap(false) end
+  r.pay = ns.Text(r, 18, ns.GOLD, 352, -5, nil, true)
+  r.src = ns.Text(r, 14, ns.SOFT, 352, -27)
+  r.pin = ns.Button(r, 54, 440, -10, "Pin", function() ns.Pin(r.spot) end)
+  r.go = ns.Button(r, 62, 498, -10, "Start", function()
+    local s = ns.Session()
+    if s and s.id == r.spot.id then ns.Stop() else ns.Start(r.spot) end
+    ns.Refresh()
+  end)
+  r:SetScript("OnEnter", tip)
+  r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  return r
+end
+
+local function status()
+  ns.Mood()
+  local s = ns.Session()
+  local spot = s and ns.Find(s.id)
+  if not spot and kind == "week" then
+    local day, old = ns.WeekDate()
+    return win.status:SetText(old > 10 and "|cffffa060These picks are from " .. day .. ". Update Pay Dirt! for this week's.|r"
+      or "Picks for the week of " .. day .. ", from current prices. New ones come with each update.")
+  end
+  if not spot then return win.status:SetText("Press Start to time a spot. Your own results replace the published ones.") end
+  local t = ns.Elapsed()
+  win.status:SetText(("%s  |cffffffff%d:%02d|r   looted |cffffd76b%s|r   %s an hour"):format(
+    spot.name, t / 60, t % 60, ns.Coins(s.copper), ns.Coins(t >= 60 and s.copper * 3600 / t or 0)))
+end
+
+local function draw()
+  local range, session = math.max(0, #list - SEEN), ns.Session()
+  offset = math.max(0, math.min(offset, range))
+  for i = 1, SEEN do
+    local e, r = list[i + offset], rows[i]
+    r:SetShown(e ~= nil)
+    if e then
+      local s, own = e.spot, ns.Own(e.spot)
+      r.spot, r.blocked = s, e.blocked
+      r.num:SetText(e.blocked and "" or i + offset)
+      local c = ICON[s.kind]
+      r.icon:SetTexCoord(c % 4 / 4, (c % 4 + 1) / 4, math.floor(c / 4) / 2, (math.floor(c / 4) + 1) / 2)
+      r.name:SetText(s.name)
+      r.sub:SetText(e.blocked and "|cffff8070" .. s.zone .. ": " .. e.blocked .. "|r" or "|cffffd76b" .. s.zone .. "|r  " .. s.loot)
+      if e.pick then
+        if not e.blocked then r.sub:SetText("|cffffd76b" .. s.zone .. "|r  " .. e.pick.why) end
+        r.pay:SetText(gold(e.pick.gold) .. "g")
+        r.src:SetText("an hour")
+      else
+        r.pay:SetText(own and ns.Coins(own) or published(s))
+        r.src:SetText(own and "your average" or "an hour")
+      end
+      r.why = e.pick and e.pick.why
+      -- the week's reasons need more room; the numbers move over a little
+      local room = e.pick and 286 or 262
+      r.sub:SetWidth(room)
+      r.pay:SetPoint("TOPLEFT", room + 90, -5)
+      r.src:SetPoint("TOPLEFT", room + 90, -27)
+      local onId, last = ns.ActiveTrail()
+      r.pin:Label(onId == s.id and (last and "Hide" or "Next") or ns.HasTrail(s) and "Trail" or s.pts and "Pin" or "Map")
+      r.pin:Choose(onId == s.id)
+      r.go:Label(session and session.id == s.id and "Stop" or "Start")
+      r.go:Choose(session and session.id == s.id)
+      r:SetAlpha(e.blocked and .6 or 1)
+    end
+  end
+  win.thumb:SetShown(range > 0)
+  if range > 0 then win.thumb:SetPoint("TOPLEFT", 588, -206 - 252 * offset / range) end
+  win.empty:SetShown(#list == 0)
+  for _, t in ipairs(tabs) do t:Choose(t.kind == kind) end
+  status()
+end
+
+-- Herbs, Ore and Skins only show for a character with that profession, or with Show locked on.
+local function layTabs()
+  local skills, x = ns.Skills(), 20
+  for i, b in ipairs(tabs) do
+    local show = showAll or not ns.GATHER[b.kind] or skills[b.kind] ~= nil
+    b:SetShown(show and true or false)
+    if show then
+      b:SetPoint("TOPLEFT", x, -168)
+      x = x + TABS[i][3] + 1
+    elseif kind == b.kind then kind, offset = nil, 0 end
+  end
+end
+
+function ns.Refresh()
+  if not win or not win:IsShown() then return end
+  layTabs()
+  if kind == "week" then list = ns.Week(showAll) else list = ns.Rank(kind, showAll) end
+  draw()
+end
+
+function ns.ShowAll()
+  kind, offset = nil, 0
+  ns.Refresh()
+end
+
+function ns.TakeMe()
+  local top = (kind == "week" and ns.Week() or ns.Rank(kind))[1]
+  if top and not top.blocked then
+    if ns.ActiveTrail() ~= top.spot.id then return ns.Pin(top.spot) end
+    return C_Map.OpenWorldMap(ns.MapID(top.spot.zone))
+  end
+  ns.Print(ns.Line("empty"))
+  ns.Say("empty", nil, "shrug")
+end
+
+local function build()
+  win = CreateFrame("Frame", "PayDirtWindow", UIParent)
+  win:SetSize(620, 580)
+  win:SetPoint("CENTER")
+  win:SetFrameStrata("HIGH")
+  win:SetClampedToScreen(true)
+  win:SetMovable(true)
+  win:EnableMouse(true)
+  win:RegisterForDrag("LeftButton")
+  win:SetScript("OnDragStart", win.StartMoving)
+  win:SetScript("OnDragStop", win.StopMovingOrSizing)
+  win:Hide()
+  table.insert(UISpecialFrames, "PayDirtWindow")
+  local back = ns.Texture(win:CreateTexture(nil, "BACKGROUND"), "Window")
+  back:SetTexCoord(0, 1, 0, 580 / 620)
+  back:SetAllPoints()
+  local close = ns.Button(win, 30, 558, -20, "x", function() win:Hide() end)
+  close:SetFrameLevel(win:GetFrameLevel() + 5)
+  ns.CreateDusty(win)
+
+  for _, t in ipairs(TABS) do
+    local b = ns.Button(win, t[3], 20, -168, t[2], function()
+      kind, offset = t[1], 0
+      ns.Refresh()
+      if #list == 0 then ns.Say("empty", nil, "shrug") elseif kind == "week" then ns.Say("week", list[1].spot.zone) elseif kind then ns.Say(kind) elseif not list[1].blocked then ns.Say("best", list[1].spot.zone) end
+    end)
+    b.kind = t[1]
+    tabs[#tabs + 1] = b
+  end
+  ns.Check(win, 118, 482, -171, "Show locked", function(yes)
+    showAll, offset = yes, 0
+    ns.Refresh()
+    if yes then ns.Say("locked") end
+  end, "Also lists spots you can't farm yet, and what you need: a higher level, a profession, another class, a group or the other faction.")
+
+  for i = 1, SEEN do rows[i] = makeRow(i) end
+  win:EnableMouseWheel(true)
+  win:SetScript("OnMouseWheel", function(_, delta) offset = offset - delta * 2 draw() end)
+  win.thumb = CreateFrame("Button", nil, win)
+  win.thumb:SetSize(10, 44)
+  local brass = win.thumb:CreateTexture(nil, "ARTWORK")
+  brass:SetColorTexture(.9, .66, .26)
+  brass:SetAllPoints()
+  win.thumb:SetScript("OnMouseDown", function(self)
+    self:SetScript("OnUpdate", function()
+      local _, y = GetCursorPosition()
+      local top = win:GetTop() - 228 - y / win:GetEffectiveScale()
+      offset = math.floor(top / 252 * math.max(0, #list - SEEN) + .5)
+      draw()
+    end)
+  end)
+  local function drop(self) self:SetScript("OnUpdate", nil) end
+  win.thumb:SetScript("OnMouseUp", drop)
+  win.thumb:SetScript("OnHide", drop)
+  win.empty = ns.Text(win, 18, ns.CREAM, 0, 0, "Nothing here for your character yet. Tick Show locked to see the rest.")
+  win.empty:ClearAllPoints()
+  win.empty:SetPoint("CENTER", 0, -64)
+
+  win.status = ns.Text(win, 15, ns.CREAM, 38, -512)
+  win.status:SetWidth(544)
+  win.status:SetWordWrap(false)
+  ns.Button(win, 190, 215, -532, "Show me the best spot", ns.TakeMe, true)
+  ns.Text(win, 13, ns.SOFT, 546, -540, "v" .. ns.VERSION)
+  local wait = 0
+  win:SetScript("OnUpdate", function(_, dt)
+    wait = wait + dt
+    if wait >= 1 then wait = 0 status() end
+  end)
+  win:SetScript("OnShow", function()
+    ns.Refresh()
+    if math.random(2) == 1 and list[1] and not list[1].blocked then ns.Say("best", list[1].spot.zone) else ns.Say("hello", ns.Name()) end
+    if not PayDirtDB.toured then ns.StartTour(win) end
+  end)
+end
+
+function ns.Tour()
+  if not win then build() end
+  PayDirtDB.toured = nil
+  if win:IsShown() then ns.StartTour(win) else win:Show() end
+end
+
+function ns.Toggle()
+  if not win then build() end
+  win:SetShown(not win:IsShown())
+end

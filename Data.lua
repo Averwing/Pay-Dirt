@@ -1,0 +1,90 @@
+local _, ns = ...
+-- Published gold/hour figures, checked 30 Dec 2026. lo/hi are gold per hour:
+-- the lowest and highest figure found. They date quickly: update them here.
+--   kind   mob | herb | ore | skin | dungeon
+--   skill  profession skill needed;  level  lowest sensible character level
+--   pts    published map coordinates (left out when no source gives any)
+--   timed  true = only one player's timed run, so it is ranked at half value
+--   side   "A" or "H": home ground of that faction, kept from the other below level 35
+--   group  true = normally needs a group;  classes = only these classes
+ns.DATA_DATE = "30 Dec 2026"
+ns.spots = {
+  -- Herbs
+  { id="hyjal-herb", name="Marefoil loop", zone="Mount Hyjal", kind="herb", skill=300, level=57, lo=144, hi=185, loot="Marefoil, Demonsage", note="Pays this only when few others are farming it." },
+  { id="felwood-herb", name="Gromsblood loop", zone="Felwood", kind="herb", skill=250, level=47, lo=51, hi=58, loot="Gromsblood, Dreamfoil", pts={{42.4,41.6},{51.6,18.2}} },
+  { id="blasted-herb", name="Gromsblood loop", zone="Blasted Lands", kind="herb", skill=250, level=46, lo=51, hi=64, loot="Gromsblood" },
+  { id="swamp-herb", name="Blindweed loop", zone="Swamp of Sorrows", kind="herb", skill=235, level=33, lo=47, hi=59, loot="Blindweed" },
+  { id="steppes-herb", name="Dreamfoil loop", zone="Burning Steppes", kind="herb", skill=270, level=50, lo=36, hi=37, loot="Dreamfoil, Black Lotus" },
+  { id="epl-herb", name="Plaguebloom loop", zone="Eastern Plaguelands", kind="herb", skill=285, level=54, lo=33, hi=34, loot="Plaguebloom, Dreamfoil", pts={{51.8,49.3},{61.6,33.5}} },
+  { id="azshara-herb", name="Dreamfoil loop", zone="Azshara", kind="herb", skill=270, level=42, lo=32, loot="Dreamfoil, Golden Sansam", pts={{24.4,55.7},{19.0,62.9}} },
+  { id="ungoro-herb", name="Golden Sansam loop", zone="Un'Goro Crater", kind="herb", skill=260, level=48, lo=27, hi=28, loot="Golden Sansam" },
+  { id="duskwood-herb", name="Grave Moss loop", zone="Duskwood", kind="herb", side="A", skill=120, level=18, lo=5, loot="Grave Moss" },
+  { id="barrens-herb", name="Barrens herb loop", zone="The Barrens", kind="herb", side="H", skill=50, level=12, lo=3.8, loot="Low-level herbs" },
+  { id="loch-herb", name="Loch Modan herb loop", zone="Loch Modan", kind="herb", side="A", skill=70, level=10, lo=3.5, loot="Low-level herbs" },
+  { id="silverpine-herb", name="Silverpine herb loop", zone="Silverpine Forest", kind="herb", skill=70, level=17, side="H", lo=3.5, loot="Mageroyal, Briarthorn, Bruiseweed" },
+  { id="stonetalon-herb", name="Stonetalon herb loop", zone="Stonetalon Mountains", kind="herb", skill=100, level=18, lo=4.1, loot="Bruiseweed, Mageroyal" },
+  { id="wetlands-herb", name="Wetlands herb loop", zone="Wetlands", kind="herb", skill=70, level=20, lo=4.2, loot="Bruiseweed, Briarthorn" },
+  { id="hillsbrad-herb", name="Hillsbrad herb loop", zone="Hillsbrad Foothills", kind="herb", skill=70, level=20, lo=3.6, loot="Bruiseweed, Briarthorn" },
+  { id="darkshore-herb", name="Darkshore herb loop", zone="Darkshore", kind="herb", skill=50, level=10, side="A", lo=2.4, loot="Mageroyal, Briarthorn" },
+  -- Ore
+  { id="hyjal-ore", name="Heavy Thorium loop", zone="Mount Hyjal", kind="ore", skill=300, level=57, lo=68, loot="Heavy Thorium Ore, Fel Crystal", note="On the map: red is the main trail, yellow is an optional loop with more veins around the summit." },
+  { id="alterac-ore", name="Truesilver loop", zone="Alterac Mountains", kind="ore", skill=230, level=30, lo=37, loot="Truesilver Ore, Gold Ore" },
+  { id="searing-ore", name="Dark Iron loop", zone="Searing Gorge", kind="ore", skill=230, level=43, lo=28, loot="Dark Iron Ore" },
+  { id="alterac-gold", name="Gold vein loop", zone="Alterac Mountains", kind="ore", skill=155, level=30, lo=24, loot="Gold Ore" },
+  { id="winterspring-ore", name="Thorium loop", zone="Winterspring", kind="ore", skill=245, level=55, lo=23, hi=27, loot="Thorium Ore, Arcane Crystal", pts={{64.4,65.3},{69.5,38.9}}, note="The pins are Rich Thorium areas; Rich veins need Mining 275." },
+  { id="steppes-ore", name="Thorium loop", zone="Burning Steppes", kind="ore", skill=245, level=50, lo=22, hi=36, loot="Thorium Ore, Arcane Crystal" },
+  { id="badlands-ore", name="Mithril and Truesilver loop", zone="Badlands", kind="ore", skill=230, level=36, lo=17, hi=18, loot="Mithril Ore, Truesilver Ore", pts={{10.2,90.4}} },
+  { id="tanaris-ore", name="Mithril loop", zone="Tanaris", kind="ore", skill=175, level=40, lo=16, loot="Mithril Ore" },
+  { id="arathi-ore", name="Iron and gold vein loop", zone="Arathi Highlands", kind="ore", skill=155, level=30, lo=11, hi=12, loot="Iron Ore, Gold Ore" },
+  { id="wetlands-ore", name="Tin loop", zone="Wetlands", kind="ore", skill=65, level=20, lo=7, loot="Tin Ore, Silver Ore" },
+  { id="westfall-ore", name="Tin loop", zone="Westfall", kind="ore", side="A", skill=65, level=10, lo=6, loot="Tin Ore, Copper Ore" },
+  { id="needles-ore", name="Iron and silver loop", zone="Thousand Needles", kind="ore", skill=125, level=25, lo=8.6, loot="Iron Ore, Silver Ore, Gold Ore" },
+  -- Skins
+  { id="hyjal-skin", name="Stags and turtles", zone="Mount Hyjal", kind="skin", skill=290, level=57, lo=35, hi=60, loot="Fel Hide" },
+  { id="steppes-skin", name="Black dragonkin", zone="Burning Steppes", kind="skin", skill=290, level=50, lo=35, hi=45, loot="Black Dragonscale" },
+  { id="winterspring-skin", name="Frostsaber Rock", zone="Winterspring", kind="skin", skill=300, level=55, lo=25, hi=40, loot="Frostsaber Leather, Rugged Leather" },
+  { id="wpl-skin", name="Diseased bears", zone="Western Plaguelands", kind="skin", skill=280, level=51, lo=21, hi=32, loot="Warbear Leather, Rugged Leather", pts={{34.8,62.8},{32.4,54.8}} },
+  { id="tanaris-skin", name="Surf Glider turtles", zone="Tanaris", kind="skin", skill=250, level=48, lo=20, hi=41, loot="Thick Leather, shells", pts={{67.7,59.5},{60.8,83.9},{53.6,92.2}}, note="Mining the same beaches adds more." },
+  { id="ungoro-skin", name="Devilsaurs (elite)", zone="Un'Goro Crater", kind="skin", skill=280, level=56, lo=17, hi=47, loot="Devilsaur Leather", pts={{55.8,74.4}}, note="Heavily contested. Elite mobs." },
+  { id="swamp-skin", name="Swamp jaguars", zone="Swamp of Sorrows", kind="skin", skill=185, level=36, lo=12, hi=24, loot="Leather, vendor drops" },
+  -- Mobs
+  { id="tar-lurkers", name="Tar Lurkers", zone="Un'Goro Crater", kind="mob", level=52, lo=27, hi=60, loot="Living Essence" },
+  { id="blasted-beasts", name="Buff-quest beasts", zone="Blasted Lands", kind="mob", level=46, lo=36, hi=75, loot="Scorpok Pincer, Vulture Gizzard, Basilisk Brain", pts={{47.4,22.7},{52.5,20.4},{60.1,30.1},{59.8,29.7},{59.9,40.6}} },
+  { id="legashi", name="Legashi satyrs", zone="Azshara", kind="mob", level=51, lo=36, loot="Felcloth, Runecloth", pts={{51.4,18.8},{64.5,20.5}} },
+  { id="rumblers", name="Desert Rumblers", zone="Silithus", kind="mob", level=56, lo=27, loot="Essence of Earth, Elemental Earth", pts={{23,14}} },
+  { id="stormers", name="Dust Stormers", zone="Silithus", kind="mob", level=55, lo=25, hi=81, loot="Essence of Air, Elemental Air", note="In the northwest. Sources disagree widely." },
+  { id="twilight", name="Twilight camps", zone="Silithus", kind="mob", level=58, lo=25, loot="Encrypted Twilight Text, Runecloth" },
+  { id="winterfall", name="Winterfall furbolgs", zone="Winterspring", kind="mob", level=55, lo=21, hi=25, loot="Winterfall Firewater, Runecloth" },
+  { id="zulmashar", name="Zul'Mashar trolls", zone="Eastern Plaguelands", kind="mob", level=57, lo=20, hi=94, loot="Runecloth", note="The high figure is one player's timed run on 2 Dec." },
+  { id="irontree", name="Irontree elementals", zone="Felwood", kind="mob", level=52, lo=20, hi=100, loot="Living Essence", note="Includes Toxic Horrors. The high figure is one player's estimate." },
+  { id="wpl-undead", name="Undead circuit", zone="Western Plaguelands", kind="mob", level=54, lo=16, loot="Runecloth", pts={{37.5,56.1},{52.0,80.0}}, note="Suits Paladins: the mobs are undead. Pins: Andorhal, Sorrow Hill." },
+  { id="jadefire", name="Jadefire satyrs", zone="Felwood", kind="mob", level=50, lo=14, hi=40, loot="Felcloth, Demonic Rune", pts={{35.9,67.5}} },
+  { id="kodo", name="Kodo Graveyard elementals", zone="Desolace", kind="mob", level=35, lo=20, hi=22, loot="Elemental Air" },
+  { id="riverglades", name="Coyotes", zone="Riverglades", kind="mob", level=35, lo=13.7, timed=true, loot="Soft Bushy Tail, Red Wolf Meat", note="South of Wheeler's Grange." },
+  { id="exiles", name="Elemental exiles", zone="Arathi Highlands", kind="mob", level=30, lo=13, hi=17, loot="Elemental Air, Earth, Fire and Water", pts={{51.9,50.6},{36.2,58.3},{25.6,30.4},{66.7,29.8}} },
+  { id="shimmering", name="Shimmering Flats elementals", zone="Thousand Needles", kind="mob", level=30, lo=12, loot="Elemental Air" },
+  { id="badlands-rock", name="Rock Elementals", zone="Badlands", kind="mob", level=36, lo=10, hi=14, loot="Elemental Earth, stones", pts={{16.7,39.8},{42.9,82.2},{54.7,83.9}} },
+  { id="whelps", name="Crimson Whelps", zone="Wetlands", kind="mob", level=22, lo=5.7, loot="Vendor drops" },
+  { id="felfire", name="Felfire Hill demons", zone="Ashenvale", kind="mob", level=20, lo=4.4, loot="Heavy Stone, vendor drops" },
+  { id="westfall-coyote", name="Coyotes", zone="Westfall", kind="mob", side="A", level=10, lo=9, loot="Meat, vendor drops" },
+  { id="tyrs-hand", name="Tyr's Hand Scarlets (elite)", zone="Eastern Plaguelands", kind="mob", level=57, lo=8, hi=85, group=true, loot="Runecloth, recipes", pts={{77.4,75.9}}, note="Low figure is for a group of five." },
+  { id="lava-spiders", name="Greater Lava Spiders", zone="Searing Gorge", kind="mob", level=46, lo=14, loot="Vendor drops" },
+  { id="greater-rock", name="Greater Rock Elementals", zone="Badlands", kind="mob", level=41, lo=16, loot="Elemental Earth, stones" },
+  { id="skullsplitters", name="Skullsplitter trolls", zone="Stranglethorn Vale", kind="mob", level=40, lo=12, loot="Silk Cloth, vendor drops" },
+  { id="swampwalkers", name="Swampwalkers", zone="Swamp of Sorrows", kind="mob", level=38, lo=11, loot="Rare enchanting formula, vendor drops", note="Much of this comes from one rare recipe." },
+  { id="splinter-fist", name="Splinter Fist ogres", zone="Duskwood", kind="mob", level=26, side="A", lo=7, loot="Vendor drops, cloth" },
+  { id="thistlefur", name="Thistlefur furbolgs", zone="Ashenvale", kind="mob", level=23, lo=8.2, loot="Wool Cloth", note="The figure is for wool farms in Ashenvale at level 24-26." },
+  { id="spined-crawlers", name="Spined Crawlers", zone="Ashenvale", kind="mob", level=19, lo=5, loot="Vendor drops" },
+  { id="leech-stalkers", name="Leech Stalkers", zone="Wetlands", kind="mob", level=21, lo=4.3, loot="Spider silk, vendor drops" },
+  { id="moss-creepers", name="Moss Creepers and bears", zone="Hillsbrad Foothills", kind="mob", level=20, lo=2.3, hi=2.5, loot="Spider silk, vendor drops" },
+  { id="condors", name="Dire Condors", zone="Redridge Mountains", kind="mob", level=17, side="A", lo=5.6, loot="Vendor drops" },
+  { id="goretusks", name="Goretusks and crawlers", zone="Westfall", kind="mob", level=12, side="A", lo=3.7, hi=4.1, loot="Goretusk Liver, Crawler Meat" },
+  { id="tide-crawlers", name="Pygmy Tide Crawlers", zone="Darkshore", kind="mob", level=9, side="A", lo=3.5, loot="Crawler Meat, vendor drops" },
+  { id="silverpine-murlocs", name="Vile Fin murlocs", zone="Silverpine Forest", kind="mob", level=15, side="H", lo=.9, loot="Murloc Eye, vendor drops" },
+  { id="barrens-linen", name="Quilboars and centaurs", zone="The Barrens", kind="mob", level=10, side="H", lo=.7, hi=.8, loot="Linen Cloth", note="Herbs or ore pay Horde players far more at this level." },
+  -- Dungeons (the game caps you at 5 entries an hour)
+  { id="zulfarrak", name="Zul'Farrak bosses, solo", zone="Tanaris", kind="dungeon", level=60, lo=39, hi=100, loot="Blue items to vendor" },
+  { id="dm-east", name="Dire Maul East bosses, solo", zone="Feralas", kind="dungeon", level=60, lo=60, hi=80, classes={PRIEST=true,WARLOCK=true}, loot="Boss drops" },
+  { id="dm-north", name="Dire Maul North tribute, solo", zone="Feralas", kind="dungeon", level=58, lo=35, hi=90, classes={HUNTER=true,MAGE=true}, loot="Tribute chest", note="About 55-90 for Hunters, 35-50 for Mages." },
+  { id="brd", name="Blackrock Depths pickpocketing", zone="Burning Steppes", kind="dungeon", level=58, lo=45, hi=100, classes={ROGUE=true}, loot="Pockets, boss drops" },
+}
