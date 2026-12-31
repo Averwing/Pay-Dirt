@@ -13,7 +13,8 @@ Meet **Dusty**, an old prospector with a pick, a pan and an opinion on everythin
 - **Knows your character.** He reads your level, class, professions and faction, and lists only what you can farm. Best spot first, from level 10 to 60.
 - **Draws the trail.** Follow the arrows on your map and minimap, past the places where ore and herbs can appear. 68 farms have one.
 - **This week.** The best places to farm right now, with a reason for each. Every update brings a new list.
-- **Learns from you.** Press Start and he times your run and counts your loot. After 10 minutes your own result replaces the published number.
+- **Learns while you play.** When a place pays well, he saves the zone, the way you walked, what dropped and your gold an hour. Look under **Finds**. Good ones are passed on to other Pay Dirt! players.
+- **Times your runs.** Press Start to time one farm. After 10 minutes your own result replaces the published number.
 - **Where to farm any material.** Type `/paydirt spots` and an item's name, or shift-click it: every place it can appear shows on your map and minimap, best zone first. For leather, cloth and fish it names the best zones, if you have Pack Rat.
 - **Shares the wealth.** Players with Pay Dirt! pass each other ore and herb spots, gold an hour and good trails.
 
@@ -58,6 +59,7 @@ Everything else works without them.
 - **/paydirt hide** clears the trail and farm spots off your map
 - **/paydirt spots** and an item shows where to farm it, on your map and minimap
 - **/paydirt share** turns sharing on or off
+- **/paydirt learn** turns learning while you play on or off
 - **/paydirt reset** clears your own results
 
 Found a bug, or a farm that's missing? Leave a comment.
