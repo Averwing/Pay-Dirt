@@ -7,7 +7,11 @@ local EVERY, DELAY, MOST = 20, 120, 600
 local queue, heard, parts = {}, {}, {}
 
 local function hidden(v) return issecretvalue and issecretvalue(v) end
-local function send(text, now) queue[#queue + 1] = { text = text, at = now and 0 or GetTime() } end
+local function send(text, now)
+  if PayDirtDB.share == false then return end
+  queue[#queue + 1] = { text = text, at = now and 0 or GetTime() }
+end
+ns.Send = send
 
 -- Finds: kind -> map -> small square -> x and y in tenths of a percent, packed in one number.
 local function remember(kind, map, x, y)
@@ -80,6 +84,8 @@ local function simplify(flat)
   end
 end
 
+ns.Simplify = simplify
+
 local function tellPath(id, path, now)
   local total = math.ceil(#path / 48)
   for part = 1, total do
@@ -91,11 +97,20 @@ end
 function ns.RunSaved(session, seconds)
   local silver = math.floor(session.copper * 36 / seconds + .5)
   if silver < 1 then return end
+  local spot = ns.Find(session.id)
+  if spot and spot.found then
+    if session.path and #session.path >= 24 and spot.mine then
+      ns.KeepFind({ map = spot.mine.map, kind = spot.mine.kind, path = simplify(session.path), items = spot.mine.items,
+        level = UnitLevel("player"), silver = silver, minutes = math.min(600, math.floor(seconds / 60)) })
+    end
+    return
+  end
   send(("R;%s;%d;%d"):format(session.id, silver, math.min(600, seconds / 60)))
   local had = PayDirtDB.paths[session.id]
   if session.path and #session.path >= 24 and (not had or silver > had.silver) then
     local path = simplify(session.path)
     path.silver = silver
+    path.map, path.kind = spot and ns.MapID(spot.zone), spot and spot.kind -- kept for when an update drops the farm
     PayDirtDB.paths[session.id] = path
     tellPath(session.id, path)
   end
@@ -118,6 +133,7 @@ local function code(name) -- a number instead of the name, so one miner counts o
   return n
 end
 function ns.Hear(text, sender)
+  if text:find("^F;") then return ns.HearFind(text, code(sender)) end
   local kind, map, spots = text:match("^N;(%a+);(%d+);([%d, ]+)$")
   if kind then
     map = tonumber(map)
@@ -165,6 +181,7 @@ end
 -- Telling: one short message every 20 seconds, on one channel at a time. When there is
 -- nothing new, something already known is passed along, so it travels from miner to miner.
 local function known()
+  if #PayDirtDB.found > 0 and math.random(4) == 1 then return ns.TellFind(PayDirtDB.found[math.random(#PayDirtDB.found)], true) end
   local pick, seen = nil, 0
   for kind, lands in pairs(PayDirtDB.finds) do
     for map, land in pairs(lands) do

@@ -22,6 +22,8 @@ local LINES = {
   skin = { "Critters and hides. Hold yer nose, pardner.", "Don't you be eyein' my mule, now." },
   mob = { "Varmints with pockets! My favorite kind.", "Whack 'em, then check their britches." },
   dungeon = { "Dark, deep and full o' trouble. Homey!", "Five trips an hour, mind. Them's the rules." },
+  finds = { "Folks been talkin'. Here's where the gold's hidin'!", "Keep yer eyes open and I'll do the scribblin'." },
+  found = { "Well I'll be! Ya struck somethin' good. Wrote it down!", "Now that there's a find! It's in the book." },
   reset = { "Tore them pages clean outta the ledger.", "Fresh ledger! Smells like opportunity." },
   poke = { "Hey now! Mind the beard.", "That tickles worse'n a gopher in yer long johns!", "I once found a nugget big as my head. Dropped it.",
     "Ain't lost. Been happily misplaced since '49.", "This lamp? Never goes out. Don't rightly know why.", "Consarn it, I was countin'!" },

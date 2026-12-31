@@ -14,7 +14,7 @@ local STEPS = {
   { pose = 0, at = { 210, 527, 200, 38 }, title = "In a hurry?",
     text = "This here button goes straight to yer number one. And the This week tab up top has the best farms right now.", low = true },
   { pose = 3, title = "Share and share alike?", ask = true,
-    text = "Miners with Pay Dirt! can swap ore and herb spots, gold an hour and good trails. No names are saved, and nothin' shows in chat. Want in?" },
+    text = "Miners with Pay Dirt! can swap ore and herb spots, gold an hour, good trails and new finds. No names are saved, and nothin' shows in chat. Want in?" },
 }
 local tour, step
 

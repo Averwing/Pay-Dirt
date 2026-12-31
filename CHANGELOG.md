@@ -1,5 +1,17 @@
 # Pay Dirt! - Changelog
 
+## v1.0.5
+
+**Release name:** Pay Dirt! v1.0.5
+
+- New: Pay Dirt! learns while you play. When a place pays well, it saves the zone, what dropped, your gold an hour and the way you walked. No need to press Start.
+- New: the Finds button lists those places. Good ones are passed on to other Pay Dirt! players, without names, and proven ones join the big list.
+- New: dungeons are learned too, with the time between runs counted. Solo and group runs are kept apart.
+- The trail that earns the most now shows first. An update never replaces a better trail that you or another player walked.
+- Pack Rat and Long Overdue can now read the trails learned here.
+- /paydirt learn turns the learning off or on.
+- Close the game completely before you update. A /reload is not enough this time.
+
 ## v1.0.4
 
 **Release name:** Pay Dirt! v1.0.4

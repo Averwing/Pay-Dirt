@@ -34,20 +34,28 @@ function ns.PlayerOn(map)
 end
 
 -- Which trails there are for a spot: ours, the one you walked, and the best from other miners.
+-- The one that earns the most comes first, so a trail from an update never pushes away a
+-- better one that you or another miner walked.
 function ns.TrailsFor(spot)
   local out = {}
+  if spot.found then
+    if spot.path then out[1] = { title = spot.mine and "the trail you found" or "a trail another miner found", lists = { unflat(spot.path) } } end
+    return out
+  end
   if ns.trails[spot.id] then
     local lists = {}
     for i, flat in ipairs(ns.trails[spot.id]) do lists[i] = unflat(flat) end
-    out[1] = { title = "Dusty's trail", lists = lists }
+    out[1] = { title = "Dusty's trail", lists = lists, silver = spot.lo * (spot.timed and 50 or 100) }
   end
   local own, other = PayDirtDB.paths[spot.id], PayDirtDB.shared[spot.id]
-  if own then out[#out + 1] = { title = "your own trail, " .. ns.Coins(own.silver * 100) .. " an hour", lists = { unflat(own) } } end
-  if other then out[#out + 1] = { title = "another miner's trail, " .. ns.Coins(other.silver * 100) .. " an hour", lists = { unflat(other) } } end
+  if own then out[#out + 1] = { title = "your own trail, " .. ns.Coins(own.silver * 100) .. " an hour", lists = { unflat(own) }, silver = own.silver } end
+  if other then out[#out + 1] = { title = "another miner's trail, " .. ns.Coins(other.silver * 100) .. " an hour", lists = { unflat(other) }, silver = other.silver } end
+  for i, t in ipairs(out) do t.turn = i end
+  table.sort(out, function(a, b) if a.silver ~= b.silver then return a.silver > b.silver end return a.turn < b.turn end)
   return out
 end
 
-function ns.HasTrail(spot) return (ns.trails[spot.id] or PayDirtDB.paths[spot.id] or PayDirtDB.shared[spot.id]) and true or false end
+function ns.HasTrail(spot) return (spot.path or ns.trails[spot.id] or PayDirtDB.paths[spot.id] or PayDirtDB.shared[spot.id]) and true or false end
 
 local function dotsFor(spot, map)
   if spot.kind ~= "ore" and spot.kind ~= "herb" then return {} end

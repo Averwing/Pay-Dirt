@@ -84,6 +84,24 @@ function ns.WeekDate()
   return date("%d %b", at):gsub("^0", ""), math.floor((time() - at) / 86400)
 end
 
+-- What was learned while playing. Proven ones also join the big list.
+function ns.Finds(sureOnly, kind, showAll)
+  local level, _, class = UnitLevel("player"), UnitClass("player")
+  local skills, list = ns.Skills(), {}
+  for _, spot in ipairs(ns.FoundSpots()) do
+    if (not kind or spot.kind == kind) and (not sureOnly or spot.sure and spot.solo) then
+      local why = ns.Blocked(spot, level, class, skills)
+      if not why or showAll or spot.mine and not sureOnly then list[#list + 1] = { spot = spot, blocked = why, score = ns.Score(spot) } end
+    end
+  end
+  table.sort(list, function(x, y)
+    if (x.blocked == nil) ~= (y.blocked == nil) then return x.blocked == nil end
+    if x.score ~= y.score then return x.score > y.score end
+    return x.spot.id < y.spot.id
+  end)
+  return list
+end
+
 function ns.Rank(kind, showAll)
   local level = UnitLevel("player")
   local _, class = UnitClass("player")
@@ -96,6 +114,7 @@ function ns.Rank(kind, showAll)
       end
     end
   end
+  for _, e in ipairs(ns.Finds(true, kind, showAll)) do list[#list + 1] = e end
   table.sort(list, function(x, y)
     if (x.blocked == nil) ~= (y.blocked == nil) then return x.blocked == nil end
     if x.score ~= y.score then return x.score > y.score end
@@ -158,6 +177,7 @@ function ns.Elapsed()
 end
 function ns.Find(id)
   for _, spot in ipairs(ns.spots) do if spot.id == id then return spot end end
+  return ns.FoundSpot(id)
 end
 
 function ns.Start(spot)
@@ -205,9 +225,9 @@ function ns.ItemValue(id)
   return value
 end
 
-local function add(copper)
+local function add(copper, id)
   local s = ns.Session()
-  if s then s.copper = s.copper + copper end
+  if s then s.copper = s.copper + copper elseif copper > 0 then ns.Learned(copper, id) end
 end
 
 local events = {}
@@ -216,7 +236,7 @@ function events.ADDON_LOADED(name)
   if name ~= addonName then return end
   PayDirtDB = PayDirtDB or {}
   PayDirtDB.angle = PayDirtDB.angle or 200
-  for _, k in ipairs({ "finds", "paths", "shared", "others" }) do PayDirtDB[k] = PayDirtDB[k] or {} end
+  for _, k in ipairs({ "finds", "paths", "shared", "others", "found", "foundBy" }) do PayDirtDB[k] = PayDirtDB[k] or {} end
   PayDirtCharDB = PayDirtCharDB or {}
   PayDirtCharDB.runs = PayDirtCharDB.runs or {}
   if ns.Session() then since = GetTime() end
@@ -228,15 +248,17 @@ function events.PLAYER_LOGIN()
   ns.AttachSpots()
   ns.AttachMinimapSpots()
   ns.StartSharing()
+  ns.StartLearning()
   ns.CreateMinimapButton()
   if ns.Session() then ns.Print("Still timing your last farm. /paydirt stop to end it.") end
 end
 function events.PLAYER_LOGOUT()
+  ns.StopLearning()
   local s = ns.Session()
   if s then s.seconds = ns.Elapsed(); since = GetTime() end
 end
 function events.CHAT_MSG_MONEY(text)
-  if not ns.Session() or secret(text) then return end
+  if secret(text) then return end
   local total = 0
   for fmt, worth in pairs({ [GOLD_AMOUNT or "%d Gold"] = 10000, [SILVER_AMOUNT or "%d Silver"] = 100, [COPPER_AMOUNT or "%d Copper"] = 1 }) do
     total = total + (tonumber(text:match(pattern(fmt))) or 0) * worth
@@ -244,18 +266,18 @@ function events.CHAT_MSG_MONEY(text)
   add(total)
 end
 function events.CHAT_MSG_LOOT(text)
-  if not ns.Session() or secret(text) then return end
+  if secret(text) then return end
   local many, one = LOOT_ITEM_SELF_MULTIPLE or "You receive loot: %sx%d.", LOOT_ITEM_SELF or "You receive loot: %s."
   local link, count = text:match("^" .. pattern(many))
   link = link or text:match("^" .. pattern(one))
   local id = link and tonumber(link:match("item:(%d+)"))
   if not id then return end
   count = tonumber(count) or 1
-  if C_Item.GetItemInfo(id) then return add(ns.ItemValue(id) * count) end
+  if C_Item.GetItemInfo(id) then return add(ns.ItemValue(id) * count, id) end
   C_Item.RequestLoadItemDataByID(id) -- not cached yet: try once more shortly
   local session = ns.Session()
   C_Timer.After(2, function()
-    if ns.Session() == session then add(ns.ItemValue(id) * count) end
+    if ns.Session() == session then add(ns.ItemValue(id) * count, id) end
   end)
 end
 function events.PLAYER_LEVEL_UP(level)
@@ -287,10 +309,13 @@ SlashCmdList.PAYDIRT = function(msg)
   elseif msg == "share" then
     PayDirtDB.share = PayDirtDB.share == false
     ns.Print(PayDirtDB.share and "Sharing with other miners is on." or "Sharing with other miners is off.")
+  elseif msg == "learn" then
+    PayDirtDB.learn = PayDirtDB.learn == false
+    ns.Print(PayDirtDB.learn and "Learning while you play is on." or "Learning while you play is off. What was learned stays.")
   elseif msg == "reset" then
     PayDirtCharDB.runs = {}
     ns.Print("Your saved results are cleared.")
     ns.Refresh()
     ns.Say("reset")
-  else ns.Print("/paydirt opens the list. Also: best, stop, hide (the trail and farm spots), spots (and an item: where to farm it), share (on or off), reset, tour.") end
+  else ns.Print("/paydirt opens the list. Also: best, stop, hide (the trail and farm spots), spots (and an item: where to farm it), share (on or off), learn (on or off), reset, tour.") end
 end

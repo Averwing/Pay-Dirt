@@ -1,7 +1,7 @@
 local _, ns = ...
 local ROW, SEEN = 50, 6
 local ICON = { herb = 0, ore = 1, skin = 2, mob = 3, dungeon = 4 }
-local TABS = { { nil, "All", 46 }, { "week", "This week", 86 }, { "mob", "Mobs", 60 }, { "herb", "Herbs", 60 }, { "ore", "Ore", 50 }, { "skin", "Skins", 58 }, { "dungeon", "Dungeons", 86 } }
+local TABS = { { nil, "All", 38 }, { "week", "This week", 82 }, { "finds", "Finds", 52 }, { "mob", "Mobs", 52 }, { "herb", "Herbs", 54 }, { "ore", "Ore", 42 }, { "skin", "Skins", 50 }, { "dungeon", "Dungeons", 80 } }
 local win, rows, tabs, list, offset = nil, {}, {}, {}, 0
 local kind, showAll
 
@@ -17,8 +17,12 @@ local function tip(row)
   GameTooltip:SetText(s.name .. ", " .. s.zone)
   if row.why then GameTooltip:AddLine("This week: " .. row.why, 1, .82, 0, true) end
   GameTooltip:AddLine("Loot: " .. s.loot, 1, 1, 1, true)
-  GameTooltip:AddLine("Published: " .. published(s) .. " an hour, " .. ns.DATA_DATE, 1, 1, 1, true)
-  if s.timed then GameTooltip:AddLine("One player's timed run, so it ranks at half value.", 1, .6, .2, true) end
+  if s.found then
+    if s.mine then GameTooltip:AddLine(("You found this: %s an hour over %d min of just playing"):format(ns.Coins(s.mine.silver * 100), s.mine.minutes), .4, 1, .4, true) end
+    if s.miners > 0 then GameTooltip:AddLine(("%d other %s found it too"):format(s.miners, s.miners == 1 and "miner" or "miners"), .5, .85, 1) end
+    if not s.sure then GameTooltip:AddLine(s.mine and "Only one short run so far. Farm it again to prove it." or "Not proven yet: fewer than three miners.", 1, .6, .2, true) end
+  else GameTooltip:AddLine("Published: " .. published(s) .. " an hour, " .. ns.DATA_DATE, 1, 1, 1, true) end
+  if s.timed and not s.found then GameTooltip:AddLine("One player's timed run, so it ranks at half value.", 1, .6, .2, true) end
   local own, seconds = ns.Own(s)
   if own then GameTooltip:AddLine(("Yours: %s an hour over %d min"):format(ns.Coins(own), seconds / 60), .4, 1, .4) end
   local others, miners = ns.Others(s)
@@ -66,6 +70,9 @@ local function status()
     return win.status:SetText(old > 10 and "|cffffa060These picks are from " .. day .. ". Update Pay Dirt! for this week's.|r"
       or "Picks for the week of " .. day .. ", from current prices. New ones come with each update.")
   end
+  if not spot and kind == "finds" then
+    return win.status:SetText(PayDirtDB.learn == false and "Learning is off. /paydirt learn turns it on." or "Good spots learned while you and other miners play. No need to press Start.")
+  end
   if not spot then return win.status:SetText("Press Start to time a spot. Your own results replace the published ones.") end
   local t = ns.Elapsed()
   win.status:SetText(("%s  |cffffffff%d:%02d|r   looted |cffffd76b%s|r   %s an hour"):format(
@@ -92,7 +99,7 @@ local function draw()
         r.src:SetText("an hour")
       else
         r.pay:SetText(own and ns.Coins(own) or published(s))
-        r.src:SetText(own and "your average" or "an hour")
+        r.src:SetText(own and "your average" or s.found and (s.mine and "you, an hour" or s.miners == 1 and "1 miner" or s.miners .. " miners") or "an hour")
       end
       r.why = e.pick and e.pick.why
       -- the week's reasons need more room; the numbers move over a little
@@ -111,6 +118,8 @@ local function draw()
   win.thumb:SetShown(range > 0)
   if range > 0 then win.thumb:SetPoint("TOPLEFT", 588, -206 - 252 * offset / range) end
   win.empty:SetShown(#list == 0)
+  win.empty:SetText(kind == "finds" and "Nothing found yet. Just play: good spots show up here by themselves."
+    or "Nothing here for your character yet. Tick Show locked to see the rest.")
   for _, t in ipairs(tabs) do t:Choose(t.kind == kind) end
   status()
 end
@@ -131,7 +140,7 @@ end
 function ns.Refresh()
   if not win or not win:IsShown() then return end
   layTabs()
-  if kind == "week" then list = ns.Week(showAll) else list = ns.Rank(kind, showAll) end
+  if kind == "week" then list = ns.Week(showAll) elseif kind == "finds" then list = ns.Finds(false, nil, showAll) else list = ns.Rank(kind, showAll) end
   draw()
 end
 
@@ -141,7 +150,7 @@ function ns.ShowAll()
 end
 
 function ns.TakeMe()
-  local top = (kind == "week" and ns.Week() or ns.Rank(kind))[1]
+  local top = (kind == "week" and ns.Week() or kind == "finds" and ns.Finds() or ns.Rank(kind))[1]
   if top and not top.blocked then
     if ns.ActiveTrail() ~= top.spot.id then return ns.Pin(top.spot) end
     return C_Map.OpenWorldMap(ns.MapID(top.spot.zone))
