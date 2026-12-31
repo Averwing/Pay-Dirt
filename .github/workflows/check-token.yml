@@ -1,0 +1,30 @@
+# Asks CurseForge whether the CF_API_KEY secret works. It uploads nothing.
+# Runs when this file changes, or by hand: Actions > Check the CurseForge token > Run workflow.
+name: Check the CurseForge token
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/check-token.yml]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask CurseForge
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+        run: |
+          CF_API_KEY=$(printf %s "$CF_API_KEY" | tr -d '[:space:]')
+          if [ -z "$CF_API_KEY" ]; then echo "::error::The CF_API_KEY secret is missing"; exit 1; fi
+          echo "::add-mask::$CF_API_KEY"
+          code=$(printf 'header = "X-Api-Token: %s"\n' "$CF_API_KEY" |
+            curl -s -o "$RUNNER_TEMP/answer" -w '%{http_code}' -K - https://wow.curseforge.com/api/game/versions)
+          if [ "$code" = 200 ] && jq -e 'type == "array" and length > 0' "$RUNNER_TEMP/answer" >/dev/null; then
+            echo "::notice::CurseForge accepts the token"
+          else
+            echo "::error::CurseForge did not accept the token (answer $code)"; exit 1
+          fi
