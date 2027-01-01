@@ -31,20 +31,24 @@ function ns.Skills()
   return out
 end
 
+-- What is still missing: "level 20 and Mining 65". have: also what you have now.
+function ns.Missing(spot, level, skills, have)
+  local out, skill = {}, spot.skill and (skills[spot.kind] or 0)
+  if level < spot.level then out[1] = "level " .. spot.level .. (have and (" (you're %d)"):format(level) or "") end
+  if skill and skill < spot.skill then
+    out[#out + 1] = ns.KIND[spot.kind] .. " " .. spot.skill .. (have and (skills[spot.kind] and " (you have " .. skill .. ")" or " (you haven't learned it)") or "")
+  end
+  return out[1] and table.concat(out, " and ") or nil
+end
+
 -- nil when the character can farm the spot, otherwise the reason it cannot
 function ns.Blocked(spot, level, class, skills)
   if spot.classes and not spot.classes[class] then return "Not suited to your class" end
-  if spot.skill then
-    local have = skills[spot.kind]
-    if not have then return "Needs " .. ns.KIND[spot.kind] .. " " .. spot.skill end
-    if have < spot.skill then
-      return ("Needs %s %d (you have %d)"):format(ns.KIND[spot.kind], spot.skill, have)
-    end
-  end
   if spot.side and level < 35 and spot.side ~= (UnitFactionGroup("player") or ""):sub(1, 1) then
     return spot.side == "A" and "Alliance territory" or "Horde territory"
   end
-  if level < spot.level then return "Better from level " .. spot.level end
+  local missing = ns.Missing(spot, level, skills)
+  if missing then return "needs " .. missing end
   if spot.group then return "Needs a group" end
 end
 
@@ -121,6 +125,26 @@ function ns.Rank(kind, showAll)
     return x.spot.id < y.spot.id
   end)
   return list
+end
+
+-- What opens up next for this character, nearest first. kind as in Rank, or "week".
+function ns.Next(kind)
+  local level, _, class = UnitLevel("player"), UnitClass("player")
+  local skills, side, list = ns.Skills(), (UnitFactionGroup("player") or ""):sub(1, 1), {}
+  local function look(spot)
+    if not spot or spot.classes and not spot.classes[class] or ns.GATHER[spot.kind] and spot.skill and not skills[spot.kind] then return end
+    if spot.side and spot.side ~= side and spot.level < 35 then return end
+    local what = ns.Missing(spot, level, skills)
+    if what then list[#list + 1] = { spot = spot, what = what, level = math.max(level, spot.level), skill = spot.skill or 0 } end
+  end
+  if kind == "week" then for _, pick in ipairs(ns.week.picks) do look(ns.Find(pick.id)) end
+  else for _, spot in ipairs(ns.spots) do if not kind or spot.kind == kind then look(spot) end end end
+  table.sort(list, function(x, y)
+    if x.level ~= y.level then return x.level < y.level end
+    if x.skill ~= y.skill then return x.skill < y.skill end
+    return x.spot.id < y.spot.id
+  end)
+  return list, level, skills
 end
 
 -- Map ---------------------------------------------------------------------

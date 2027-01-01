@@ -28,7 +28,10 @@ local function tip(row)
   local others, miners = ns.Others(s)
   if others then GameTooltip:AddLine(("Other miners: %s an hour (%d %s)"):format(ns.Coins(others), miners, miners == 1 and "miner" or "miners"), .5, .85, 1) end
   if s.note then GameTooltip:AddLine(s.note, 1, .82, 0, true) end
-  if row.blocked then GameTooltip:AddLine(row.blocked, 1, .4, .35, true) end
+  if row.blocked then
+    local missing = ns.Missing(s, UnitLevel("player"), ns.Skills(), true)
+    GameTooltip:AddLine(missing and "Needs " .. missing or row.blocked, 1, .4, .35, true)
+  end
   GameTooltip:Show()
 end
 
@@ -79,6 +82,41 @@ local function status()
     spot.name, t / 60, t % 60, ns.Coins(s.copper), ns.Coins(t >= 60 and s.copper * 3600 / t or 0)))
 end
 
+-- Instead of an empty list, or under a short one: where you stand and what opens next.
+local function soon()
+  if kind == "finds" then return #list == 0 and "Nothing found yet. Just play: good spots show up here by themselves." or nil end
+  if showAll and #list > 0 then return end
+  local next, level, skills = ns.Next(kind)
+  if not next[1] then return #list == 0 and "Nothing here for your character. Tick Show locked to see the rest." or nil end
+  local out = {}
+  if #list == 0 then
+    local know = {}
+    for _, k in ipairs({ "herb", "ore", "skin" }) do
+      if skills[k] and (k == kind or not ns.GATHER[kind or ""]) then know[#know + 1] = ns.KIND[k] .. " " .. skills[k] end
+    end
+    out[1] = ("You're level %d%s."):format(level, know[1] and " with " .. table.concat(know, " and ") or "")
+    out[2] = ("The first spot %s opens at |cffffd76b%s|r."):format(kind and "on this tab" or "for you", next[1].what)
+    out[3] = ""
+  end
+  out[#out + 1] = "|cffffd76bOpening up next|r"
+  for i = 1, math.min(#list == 0 and 4 or 3, #next) do
+    local s = next[i].spot
+    out[#out + 1] = ("|cffffd76b%s:|r %s, %s"):format(next[i].what:gsub("^l", "L"), s.name, s.zone)
+  end
+  if #list == 0 and PayDirtDB.learn ~= false then
+    out[#out + 1] = ""
+    out[#out + 1] = "Until then, just play. Good places you come across go under Finds."
+  end
+  return table.concat(out, "\n")
+end
+
+-- Nothing to show: Dusty names the level to aim for, if it's the level that is missing.
+local function dry()
+  local next, level = ns.Next(kind ~= "finds" and kind or nil)
+  if next[1] and next[1].level > level then return "soon", next[1].level end
+  return "empty"
+end
+
 local function draw()
   local range, session = math.max(0, #list - SEEN), ns.Session()
   offset = math.max(0, math.min(offset, range))
@@ -92,7 +130,7 @@ local function draw()
       local c = ICON[s.kind]
       r.icon:SetTexCoord(c % 4 / 4, (c % 4 + 1) / 4, math.floor(c / 4) / 2, (math.floor(c / 4) + 1) / 2)
       r.name:SetText(s.name)
-      r.sub:SetText(e.blocked and "|cffff8070" .. s.zone .. ": " .. e.blocked .. "|r" or "|cffffd76b" .. s.zone .. "|r  " .. s.loot)
+      r.sub:SetText(e.blocked and "|cffff8070" .. s.zone .. ": " .. e.blocked:gsub("^needs ", ""):gsub(" and ", ", ") .. "|r" or "|cffffd76b" .. s.zone .. "|r  " .. s.loot)
       if e.pick then
         if not e.blocked then r.sub:SetText("|cffffd76b" .. s.zone .. "|r  " .. e.pick.why) end
         r.pay:SetText(gold(e.pick.gold) .. "g")
@@ -117,9 +155,11 @@ local function draw()
   end
   win.thumb:SetShown(range > 0)
   if range > 0 then win.thumb:SetPoint("TOPLEFT", 588, -206 - 252 * offset / range) end
-  win.empty:SetShown(#list == 0)
-  win.empty:SetText(kind == "finds" and "Nothing found yet. Just play: good spots show up here by themselves."
-    or "Nothing here for your character yet. Tick Show locked to see the rest.")
+  local words = #list <= 3 and soon() or nil
+  win.empty:SetShown(words ~= nil)
+  win.empty:SetText(words or "")
+  win.empty:SetJustifyH(words and words:find("\n") and "LEFT" or "CENTER")
+  win.empty:SetPoint("CENTER", 0, -64 - #list * ROW / 2)
   for _, t in ipairs(tabs) do t:Choose(t.kind == kind) end
   status()
 end
@@ -155,8 +195,9 @@ function ns.TakeMe()
     if ns.ActiveTrail() ~= top.spot.id then return ns.Pin(top.spot) end
     return C_Map.OpenWorldMap(ns.MapID(top.spot.zone))
   end
-  ns.Print(ns.Line("empty"))
-  ns.Say("empty", nil, "shrug")
+  local what, level = dry()
+  ns.Print(ns.Line(what, level))
+  ns.Say(what, level, "shrug")
 end
 
 local function build()
@@ -183,7 +224,7 @@ local function build()
     local b = ns.Button(win, t[3], 20, -168, t[2], function()
       kind, offset = t[1], 0
       ns.Refresh()
-      if #list == 0 then ns.Say("empty", nil, "shrug") elseif kind == "week" then ns.Say("week", list[1].spot.zone) elseif kind then ns.Say(kind) elseif not list[1].blocked then ns.Say("best", list[1].spot.zone) end
+      if #list == 0 then local what, level = dry() ns.Say(what, level, "shrug") elseif kind == "week" then ns.Say("week", list[1].spot.zone) elseif kind then ns.Say(kind) elseif not list[1].blocked then ns.Say("best", list[1].spot.zone) end
     end)
     b.kind = t[1]
     tabs[#tabs + 1] = b
@@ -213,7 +254,10 @@ local function build()
   local function drop(self) self:SetScript("OnUpdate", nil) end
   win.thumb:SetScript("OnMouseUp", drop)
   win.thumb:SetScript("OnHide", drop)
-  win.empty = ns.Text(win, 18, ns.CREAM, 0, 0, "Nothing here for your character yet. Tick Show locked to see the rest.")
+  win.empty = ns.Text(win, 18, ns.CREAM, 0, 0)
+  win.empty:SetWidth(540)
+  win.empty:SetJustifyH("CENTER")
+  win.empty:SetSpacing(4)
   win.empty:ClearAllPoints()
   win.empty:SetPoint("CENTER", 0, -64)
 
@@ -229,7 +273,7 @@ local function build()
   end)
   win:SetScript("OnShow", function()
     ns.Refresh()
-    if math.random(ns.Holiday() and 4 or 2) == 1 and list[1] and not list[1].blocked then ns.Say("best", list[1].spot.zone) else ns.Say("hello", ns.Name()) end
+    if not ns.Holiday() and math.random(2) == 1 and list[1] and not list[1].blocked then ns.Say("best", list[1].spot.zone) else ns.Say("hello", ns.Name()) end
     if not PayDirtDB.toured then ns.StartTour(win) end
   end)
 end

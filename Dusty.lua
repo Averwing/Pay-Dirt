@@ -15,6 +15,7 @@ local LINES = {
   saved = { "Yeehaw! %s an hour! That goes in the ledger.", "%s an hour! Drinks are on you, pardner!" },
   short = { "That weren't but a scratch in the dirt. Give 'er ten minutes.", "Hold yer horses! I need ten minutes to call it fair." },
   empty = { "Nothin' but gravel here fer you yet, pardner.", "This vein's dry. Try another tunnel!" },
+  soon = { "Git to level %d, pardner, and I'll show ya some gold!", "Yer a mite green yet. Come see me at level %d!" },
   locked = { "Them's the claims ya ain't ready fer. Yet!", "Look, but don't lick. Ya can't work them ones yet." },
   level = { "Level %d! Yer gettin' to be a real sourdough!", "%d! Fresh tunnels just opened up fer ya." },
   herb = { "Pickin' posies? Pays better'n it looks!", "Mind the thorns. I got one in me since spring." },
@@ -29,6 +30,7 @@ local LINES = {
     "Ain't lost. Been happily misplaced since '49.", "This lamp? Never goes out. Don't rightly know why.", "Consarn it, I was countin'!" },
 }
 local face, last, feelTill = nil, {}, 0
+local QUIET, spoke, greeted = 12, 0, false -- seconds before he brings up the holiday again
 
 -- One line for the moment, never the same one twice in a row.
 function ns.Line(what, value)
@@ -49,6 +51,7 @@ end
 function ns.Say(what, value, mood)
   if not ns.bubble then return end
   ns.bubble:SetText(ns.Line(what, value))
+  spoke = GetTime()
   if mood then feelTill = GetTime() + 6 pose(mood) end
 end
 
@@ -73,7 +76,13 @@ end
 function ns.Mood()
   ns.Dress() -- midnight may pass while the window is open
   if not face or GetTime() < feelTill then return end
-  pose(UnitIsAFK and ns.True(UnitIsAFK("player")) and "sleep" or ns.Session() and "dig" or "stand")
+  local away = UnitIsAFK and ns.True(UnitIsAFK("player"))
+  if ns.Holiday() and not away and not ns.Session() and GetTime() - spoke >= QUIET then
+    greeted = not greeted
+    if greeted then return ns.Say("hello", ns.Name(), "cheer") end
+    return ns.Say("poke", nil, "stand")
+  end
+  pose(away and "sleep" or ns.Session() and "dig" or "stand")
 end
 function ns.True(v) return not (issecretvalue and issecretvalue(v)) and v end
 

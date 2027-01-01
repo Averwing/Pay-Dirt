@@ -7,6 +7,9 @@
 - New: Pay Dirt! uses the auction prices Pack Rat has scanned, for timed runs and for the places it learns. You no longer need Auctionator for that. With both, the newer price counts.
 - Things Pack Rat knows the auction house won't take count at their vendor price.
 - /paydirt spots also tells you what the item sells for.
+- Better help for low levels: when nothing is open to you yet, the list says which level or profession skill you need, and which spots open up next.
+- On a holiday Dusty now always greets you with it, and keeps bringing it up while the window is open.
+- With Show locked on, each spot says everything it still needs, not just the first thing.
 
 ## v1.0.6
 

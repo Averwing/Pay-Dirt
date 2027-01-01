@@ -43,3 +43,21 @@ for m in re.findall(r'"((?:[^"\\]|\\.)*)"',txt):
         else: w=t
     if n>2: print('3 lines:',n,m)
 X('C=ns.HolidayOn(2027,2,6)'); print(E('C.hello[4]')); 
+# he keeps talking about the holiday while the window is open
+X('UnitIsAFK=function() return AWAY end PayDirtDB.costumes=nil'); H=E('ns.Holiday')
+def run(n):
+    s=[]
+    for _ in range(n):
+        X('now=now+1 ns.Mood()'); t=E('ns.bubble._text')
+        if not s or s[-1]!=t: s.append(t)
+    return s
+day=lambda *d: D_.__setitem__(slice(None),list(d))
+day(2027,1,1); X('ns.Say("empty",nil,"shrug")'); r=run(60); print(r); assert len(r)>=5
+X('AWAY=true'); X('ns.Say("empty")'); assert len(run(60))==1; X('AWAY=false')
+X('PayDirtCharDB.session={id="x",copper=0,seconds=0} ns.Say("empty")') if 0 else None
+day(2027,5,20); X('ns.Say("empty")'); assert len(run(60))==1
+day(2027,1,1)
+for _ in range(20):
+    X('ns.Toggle() ns.Toggle()') if E('PayDirtWindow._shown') else X('ns.Toggle()')
+    assert any(w in E('ns.bubble._text') for w in ('New Year','New year','resolve')),E('ns.bubble._text')
+print('chatter ALL OK')
