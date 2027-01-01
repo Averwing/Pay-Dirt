@@ -1,5 +1,13 @@
 # Pay Dirt! - Changelog
 
+## v1.0.7
+
+**Release name:** Pay Dirt! v1.0.7
+
+- New: Pay Dirt! uses the auction prices Pack Rat has scanned, for timed runs and for the places it learns. You no longer need Auctionator for that. With both, the newer price counts.
+- Things Pack Rat knows the auction house won't take count at their vendor price.
+- /paydirt spots also tells you what the item sells for.
+
 ## v1.0.6
 
 **Release name:** Pay Dirt! v1.0.6

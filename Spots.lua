@@ -309,6 +309,12 @@ function ns.ShowSpots(item)
       #dungeons > 0 and " Also inside " .. names(dungeons) .. "." or ""))
   end
 
+  local price, age = ns.AuctionPrice(id)
+  if price then
+    ns.Print(("%s sells for about %s each at the auction house%s."):format(name, ns.Coins(price),
+      age and age > 1 and (", going by a price from %d days ago"):format(age) or ""))
+  end
+
   shown = { id = id, name = name, kind = kind, zones = zones, world = {} }
   for _, z in ipairs(zones) do
     for _, p in ipairs(z.points) do

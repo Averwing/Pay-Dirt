@@ -36,7 +36,7 @@ In a hurry? **Show me the best spot** goes straight to your number one.
 
 ## Works best with
 
-- **Auctionator** for auction prices when you time a run. Without it, vendor prices are used.
+- **Pack Rat** or **Auctionator** for auction prices. With both, the newer price counts. Without them, vendor prices are used.
 - **QuestieDB** for more ore and herb spots, and for the ones in Mount Hyjal (Questie uses it too).
 - **Pack Rat** or **Long Overdue** for a walkable way to the trail, over ground you've already covered.
 
@@ -60,6 +60,7 @@ Everything else works without them.
 - **/paydirt spots** and an item shows where to farm it, on your map and minimap
 - **/paydirt share** turns sharing on or off
 - **/paydirt learn** turns learning while you play on or off
+- **/paydirt costume** turns Dusty's holiday outfits on or off
 - **/paydirt reset** clears your own results
 
 Found a bug, or a farm that's missing? Leave a comment.

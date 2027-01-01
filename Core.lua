@@ -214,15 +214,56 @@ local function pattern(fmt)
   return (fmt:gsub("\1", "(.+)"):gsub("\2", "(%%d+)"))
 end
 
-function ns.ItemValue(id)
-  local api = Auctionator and Auctionator.API and Auctionator.API.v1
-  local _, _, _, _, _, _, _, _, _, _, vendor = C_Item.GetItemInfo(id)
-  local value = vendor or 0
-  if api and api.GetAuctionPriceByItemID then
-    local ok, price = pcall(api.GetAuctionPriceByItemID, addonName, id)
-    if ok and price then value = math.max(value, price * 0.95) end -- 5% house cut
+-- Auction prices: from Pack Rat's own scan or from Auctionator, whichever is newer.
+-- Pack Rat keeps a list for each auction house, item = price * 1000 + day, and "usual", a
+-- running average with the number of days in place of the day. Only read, never changed.
+local OLDEST, ROUGH = 60, 7 -- days: too old to use; old enough to trust the usual price more
+local function market()
+  local rules, place = C_GameRules and C_GameRules.IsGameRuleActive, UnitFactionGroup("player") or "?"
+  if RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() and rules and Enum.GameRule then
+    for _, rule in ipairs({ "PvPRuleset", "RPRuleset", "HardcoreRuleset" }) do
+      if Enum.GameRule[rule] and rules(Enum.GameRule[rule]) then place = place .. " " .. rule end
+    end
+    return place
   end
-  return value
+  return (GetNormalizedRealmName and GetNormalizedRealmName() or GetRealmName and GetRealmName() or "") .. " " .. place
+end
+local function packRat(id)
+  local all = type(PackRatDB) == "table" and PackRatDB.auctions
+  local mine = type(all) == "table" and all[market()]
+  local packed = type(mine) == "table" and type(mine.list) == "table" and mine.list[id]
+  if type(packed) ~= "number" or packed < 1000 then return end
+  local price, age = math.floor(packed / 1000), (math.floor(time() / 86400) - packed) % 1000
+  local usual = type(mine.usual) == "table" and mine.usual[id]
+  if type(usual) == "number" and usual >= 1000 then
+    local often, days = math.floor(usual / 1000), usual % 1000
+    if days >= 3 and price > often * 2 or age > ROUGH then price = often end -- one silly price, or an old one
+  end
+  if age <= OLDEST then return price, age end
+end
+local function auctionator(id)
+  local api = Auctionator and Auctionator.API and Auctionator.API.v1
+  if not api or not api.GetAuctionPriceByItemID then return end
+  local ok, price = pcall(api.GetAuctionPriceByItemID, addonName, id)
+  if not ok or type(price) ~= "number" or price <= 0 then return end
+  local known, age
+  if api.GetAuctionAgeByItemID then known, age = pcall(api.GetAuctionAgeByItemID, addonName, id) end
+  return price, known and type(age) == "number" and age or nil
+end
+
+-- What one sells for, and how many days old that price is (nil when nobody knows).
+function ns.AuctionPrice(id)
+  local said = type(PackRatDB) == "table" and PackRatDB.canAuction
+  if type(said) == "table" and said[id] == false then return end -- the auction house doesn't take it
+  local mine, day = packRat(id)
+  local theirs, age = auctionator(id)
+  if theirs and (not mine or age and age < day) then return theirs, age end
+  return mine, day
+end
+
+function ns.ItemValue(id)
+  local _, _, _, _, _, _, _, _, _, _, vendor = C_Item.GetItemInfo(id)
+  return math.max(vendor or 0, (ns.AuctionPrice(id) or 0) * 0.95) -- 5% house cut
 end
 
 local function add(copper, id)
