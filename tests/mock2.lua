@@ -13,3 +13,4 @@ GetLootSourceInfo=function() return GUID end
 SIDE="Alliance" UnitFactionGroup=function() return SIDE,SIDE end
 
 UnitOnTaxi=function() return TAXI end GetRealZoneText=function(i) return i==209 and "Zul'Farrak" or i==33 and "Shadowfang Keep" or "" end GetInstanceInfo=function() return "Dungeon","party",1,"",5,0,false,INST end
+date=date or function(f) if f=="*t" then return {year=2027,month=5,day=20} end return f=="%Y" and "2027" or "30 Dec" end

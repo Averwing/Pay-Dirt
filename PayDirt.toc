@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Pay Dirt!
 ## Notes: Tells you where to farm gold right now, for your level, class and professions.
-## Version: 1.0.5
+## Version: 1.0.6
 ## X-Curse-Project-ID: 1919899
 ## Category: Professions
 ## IconTexture: Interface\AddOns\PayDirt\Textures\Icon
@@ -15,6 +15,7 @@ Routes.lua
 Weekly.lua
 Core.lua
 Skin.lua
+Holidays.lua
 Dusty.lua
 Trail.lua
 Spots.lua

@@ -229,7 +229,7 @@ local function build()
   end)
   win:SetScript("OnShow", function()
     ns.Refresh()
-    if math.random(2) == 1 and list[1] and not list[1].blocked then ns.Say("best", list[1].spot.zone) else ns.Say("hello", ns.Name()) end
+    if math.random(ns.Holiday() and 4 or 2) == 1 and list[1] and not list[1].blocked then ns.Say("best", list[1].spot.zone) else ns.Say("hello", ns.Name()) end
     if not PayDirtDB.toured then ns.StartTour(win) end
   end)
 end

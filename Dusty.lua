@@ -32,9 +32,10 @@ local face, last, feelTill = nil, {}, 0
 
 -- One line for the moment, never the same one twice in a row.
 function ns.Line(what, value)
-  local set = LINES[what]
+  local day = ns.Holiday()
+  local set = day and day[what] or LINES[what]
   local i = math.random(#set)
-  if i == last[what] then i = i % #set + 1 end
+  if i == last[what] and #set > 1 then i = i % #set + 1 end
   last[what] = i
   return value and set[i]:format(value) or set[i]
 end
@@ -57,8 +58,20 @@ function ns.Name()
   return name
 end
 
+-- His work clothes, or his holiday outfit.
+local worn
+function ns.Dress()
+  local day = ns.Holiday()
+  local art = "Dusty" .. (day and day.art or "")
+  if face and art ~= worn then
+    worn = art
+    ns.Texture(face, art)
+  end
+end
+
 -- Between big moments he digs while you farm, and nods off if you're away.
 function ns.Mood()
+  ns.Dress() -- midnight may pass while the window is open
   if not face or GetTime() < feelTill then return end
   pose(UnitIsAFK and ns.True(UnitIsAFK("player")) and "sleep" or ns.Session() and "dig" or "stand")
 end
@@ -68,7 +81,8 @@ function ns.CreateDusty(win)
   local b = CreateFrame("Button", nil, win)
   b:SetSize(132, 132)
   b:SetPoint("TOPLEFT", 26, -22)
-  face = ns.Texture(b:CreateTexture(nil, "ARTWORK"), "Dusty")
+  face = b:CreateTexture(nil, "ARTWORK")
+  ns.Dress()
   face:SetAllPoints()
   b:SetScript("OnClick", function() ns.Say("poke", nil, "shrug") end)
   local box = CreateFrame("Frame", nil, win, "BackdropTemplate")

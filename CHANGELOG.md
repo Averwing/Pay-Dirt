@@ -1,5 +1,14 @@
 # Pay Dirt! - Changelog
 
+## v1.0.6
+
+**Release name:** Pay Dirt! v1.0.6
+
+- New: Dusty dresses up for the holidays and has something to say about them. When the holiday is over, he goes back to his work clothes by himself.
+- Outfits for New Year, Love is in the Air, Chinese New Year (Lunar Festival), Noblegarden, Midsummer, Harvest Festival, Hallow's End and Winter Veil.
+- /paydirt costume turns the outfits off or on. /paydirt costume hallow tries one on early.
+- Close the game completely before you update. A /reload is not enough this time.
+
 ## v1.0.5
 
 **Release name:** Pay Dirt! v1.0.5

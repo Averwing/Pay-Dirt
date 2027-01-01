@@ -309,6 +309,7 @@ SlashCmdList.PAYDIRT = function(msg)
   elseif msg == "share" then
     PayDirtDB.share = PayDirtDB.share == false
     ns.Print(PayDirtDB.share and "Sharing with other miners is on." or "Sharing with other miners is off.")
+  elseif msg:find("^costume") then ns.Costume(msg:match("^costume%s*(.-)$"))
   elseif msg == "learn" then
     PayDirtDB.learn = PayDirtDB.learn == false
     ns.Print(PayDirtDB.learn and "Learning while you play is on." or "Learning while you play is off. What was learned stays.")
@@ -317,5 +318,5 @@ SlashCmdList.PAYDIRT = function(msg)
     ns.Print("Your saved results are cleared.")
     ns.Refresh()
     ns.Say("reset")
-  else ns.Print("/paydirt opens the list. Also: best, stop, hide (the trail and farm spots), spots (and an item: where to farm it), share (on or off), learn (on or off), reset, tour.") end
+  else ns.Print("/paydirt opens the list. Also: best, stop, hide (the trail and farm spots), spots (and an item: where to farm it), share (on or off), learn (on or off), costume (on or off), reset, tour.") end
 end
