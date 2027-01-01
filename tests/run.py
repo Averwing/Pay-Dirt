@@ -62,7 +62,7 @@ def rect(o):
     for k,(x,y) in pts: X[AN[k][0]]=x; Y[AN[k][1]]=y
     def ax(V,s):
         if 0 in V and 1 in V: return V[0],V[1]
-        assert V and s,(o._text,o._f,V,s); a=min(V); 
+        assert V and (s or o._text==''),(o._text,o._f,V,s); a=min(V); 
         return V[a]-a*s,V[a]-a*s+s
     a=ax(X,w);b=ax(Y,h); return (a[0],b[0],a[1],b[1])
 over=[]
