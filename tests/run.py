@@ -36,7 +36,7 @@ C_AddOns={GetAddOnMetadata=function() return "1.0.1" end}
 lvl,cls,prof=60,"PALADIN",{} UnitLevel=function()return lvl end UnitClass=function()return cls,cls end
 GetProfessions=function()return prof[1] and 1,prof[2] and 2 end GetProfessionInfo=function(i)local p=prof[i]return p[1],0,p[2],300,0,0,p[3]end
 Enum={UIMapType={Zone=3}} C_Map={GetMapChildrenInfo=function()local t,seen={},{} for i,s in ipairs(ns.spots) do t[#t+1]={name=s.zone,mapID=i} end return t end,GetMapInfo=function()end,OpenWorldMap=function(i)opened=i end,CanSetUserWaypointOnMap=function()return true end,SetUserWaypoint=function(p)way=p return true end}
-C_Item={GetItemInfoInstant=function(i) return i,"","","",1,0,0 end,RequestLoadItemDataByID=function() end,GetItemInfo=function() return "x",1,1,1,1,1,1,1,1,1,50 end} C_Timer={After=function(_,f)f()end} Auctionator={API={v1={GetAuctionPriceByItemID=function()return 1000 end}}}
+C_Item={GetItemInfoInstant=function(i) return i,"","","",1,0,0 end,RequestLoadItemDataByID=function() end,GetItemInfo=function() return "x",1,1,1,1,1,1,1,1,1,50 end} TICK={} C_Timer={After=function(_,f)f()end,NewTicker=function(s,f) TICK[#TICK+1]=f return {Cancel=function() end} end} IsInInstance=IsInInstance or function() return false end UnitOnTaxi=UnitOnTaxi or function() return false end GetPlayerFacing=GetPlayerFacing or function() return 0 end Auctionator={API={v1={GetAuctionPriceByItemID=function()return 1000 end}}}
 ns={} function fire(e,...) for _,f in ipairs(frames) do if f._e and f._e[e] then f._s.OnEvent(f,e,...) end end end
 function click(text) for _,f in ipairs(frames) do if f._t=="fs" and f._text==text and f._parent._shown and f._parent._s.OnClick then f._parent._s.OnClick(f._parent,"LeftButton") return end end error("no button "..text) end
 ''')

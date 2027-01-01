@@ -5,10 +5,19 @@ local TABS = { { nil, "All", 38 }, { "week", "This week", 82 }, { "finds", "Find
 local win, rows, tabs, list, offset = nil, {}, {}, {}, 0
 local kind, showAll
 
-local function gold(n) return n < 1 and ("%ds"):format(n * 100) or (n % 1 == 0 and "%d" or "%.1f"):format(n) end
-local function published(s)
-  if (s.hi or s.lo) < 1 then return gold(s.hi or s.lo) end
-  return s.hi and s.hi ~= s.lo and (gold(s.lo) .. "-" .. gold(s.hi) .. "g") or (gold(s.lo) .. "g")
+local function gold(n) return n < 1 and ("%ds"):format(n * 100 + .5) or (n % 1 == 0 and "%d" or "%.1f"):format(n) end
+local function range(lo, hi)
+  if (hi or lo) < 1 then return gold(hi or lo) end
+  if hi and hi ~= lo then return gold(lo) .. "-" .. gold(hi) .. "g" end
+  return gold(lo) .. "g"
+end
+local function round(n) return n and (n >= 10 and math.floor(n + .5) or math.floor(n * 10 + .5) / 10) end
+local function published(s) return range(s.lo, s.hi) end
+local function yours(s) -- at your realm's prices, when they are known
+  local lo, hi, moved = ns.Pay(s)
+  if not moved then return published(s) end
+  if (hi or lo) < 1 then return gold(hi or lo), true end
+  return range(round(lo), round(hi)), true
 end
 
 local function tip(row)
@@ -21,7 +30,10 @@ local function tip(row)
     if s.mine then GameTooltip:AddLine(("You found this: %s an hour over %d min of just playing"):format(ns.Coins(s.mine.silver * 100), s.mine.minutes), .4, 1, .4, true) end
     if s.miners > 0 then GameTooltip:AddLine(("%d other %s found it too"):format(s.miners, s.miners == 1 and "miner" or "miners"), .5, .85, 1) end
     if not s.sure then GameTooltip:AddLine(s.mine and "Only one short run so far. Farm it again to prove it." or "Not proven yet: fewer than three miners.", 1, .6, .2, true) end
-  else GameTooltip:AddLine("Published: " .. published(s) .. " an hour, " .. ns.DATA_DATE, 1, 1, 1, true) end
+  else GameTooltip:AddLine("Published: " .. published(s) .. " an hour, " .. ns.DATA_DATE, 1, 1, 1, true)
+    local pay, moved = yours(s)
+    if moved then GameTooltip:AddLine("At your auction house: about " .. pay .. " an hour", .4, 1, .4, true) end
+  end
   if s.timed and not s.found then GameTooltip:AddLine("One player's timed run, so it ranks at half value.", 1, .6, .2, true) end
   local own, seconds = ns.Own(s)
   if own then GameTooltip:AddLine(("Yours: %s an hour over %d min"):format(ns.Coins(own), seconds / 60), .4, 1, .4) end
@@ -136,8 +148,9 @@ local function draw()
         r.pay:SetText(gold(e.pick.gold) .. "g")
         r.src:SetText("an hour")
       else
-        r.pay:SetText(own and ns.Coins(own) or published(s))
-        r.src:SetText(own and "your average" or s.found and (s.mine and "you, an hour" or s.miners == 1 and "1 miner" or s.miners .. " miners") or "an hour")
+        local pay, moved = yours(s)
+        r.pay:SetText(own and ns.Coins(own) or pay)
+        r.src:SetText(own and "your average" or moved and "at your prices" or s.found and (s.mine and "you, an hour" or s.miners == 1 and "1 miner" or s.miners .. " miners") or "an hour")
       end
       r.why = e.pick and e.pick.why
       -- the week's reasons need more room; the numbers move over a little

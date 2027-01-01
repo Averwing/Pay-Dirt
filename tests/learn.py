@@ -75,7 +75,7 @@ for _,m in ipairs(MSG) do ns.Hear(m,"Ann-Realm") end N1=#PayDirtDB.foundBy S1=0 
 print('other player got',E('N1'),'finds, proven',E('S1'),'| sender had',len([1 for _ in E('MINE.found').values()])); assert E('S1')==0
 X('click("Finds")'); shot('/tmp/f4.png')
 X('for _,w in ipairs{"Bob","Cid"} do for _,m in ipairs(MSG) do ns.Hear(m,w) end end S3=0 for _,s in ipairs(ns.FoundSpots()) do if s.sure then S3=S3+1 end end'); print('after three miners proven',E('S3')); assert E('S3')>=3
-X('B=#PayDirtDB.foundBy for _,b in ipairs{"F;99;mob;5000;20;60;0;1;1/1;50,50","F;"..SIL..";mob;9999999;20;60;0;1;1/1;50,50","F;"..SIL..";gold;5000;20;60;0;1;1/1;50,50","F;"..SIL..";mob;5000;20;60;0;1;1/1;5000,50","F;"..SIL..";dungeon;5000;20;60;0;1;1/1;50,50","F;"..SIL..";mob;5000;5;60;0;1;1/1;50,50","F;","F;x"} do ns.Hear(b,"Bad") end assert(#PayDirtDB.foundBy==B)')
+X('B=#PayDirtDB.foundBy for _,b in ipairs{"F;99998;mob;5000;20;60;0;1;1/1;50,50","F;"..SIL..";mob;9999999;20;60;0;1;1/1;50,50","F;"..SIL..";gold;5000;20;60;0;1;1/1;50,50","F;"..SIL..";mob;5000;20;60;0;1;1/1;5000,50","F;"..SIL..";dungeon;5000;20;60;0;1;1/1;50,50","F;"..SIL..";mob;5000;5;60;0;1;1/1;50,50","F;","F;x"} do ns.Hear(b,"Bad") end assert(#PayDirtDB.foundBy==B)')
 X('PayDirtDB=MINE')
 # other add-ons
 X('W=PayDirtAPI.WalkedTrails() assert(#W>=2 and W[1].continent and #W[1][1]==2) W[1][1][1]=0 assert(PayDirtAPI.WalkedTrails()[1][1][1]~=0)'); print('walked trails offered',E('#W'))

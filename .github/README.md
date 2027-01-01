@@ -10,8 +10,8 @@ Meet **Dusty**, an old prospector with a pick, a pan and an opinion on everythin
 
 ## What he does
 
-- **Knows your character.** He reads your level, class, professions and faction, and lists only what you can farm. Best spot first, from level 10 to 60.
-- **Draws the trail.** Follow the arrows on your map and minimap, past the places where ore and herbs can appear. 68 farms have one.
+- **Knows your character.** He reads your level, class, professions and faction, and lists only what you can farm. Best spot first, from level 5 to 60.
+- **Draws the trail.** Follow the arrows on your map and minimap, past the places where ore and herbs can appear. 111 farms have one, and a small compass points the way.
 - **This week.** The best places to farm right now, with a reason for each. Every update brings a new list.
 - **Learns while you play.** When a place pays well, he saves the zone, the way you walked, what dropped and your gold an hour. Look under **Finds**. Good ones are passed on to other Pay Dirt! players.
 - **Times your runs.** Press Start to time one farm. After 10 minutes your own result replaces the published number.
@@ -22,7 +22,7 @@ Meet **Dusty**, an old prospector with a pick, a pan and an opinion on everythin
 
 1. Click the ore button on your minimap, or type `/paydirt`.
 2. Pick a spot. Yours are sorted best first.
-3. Press **Trail** and follow the arrows.
+3. Press **Trail** and follow the compass, or the arrows on your map.
 4. Press **Start** when you begin, and **Stop** when you're done.
 
 In a hurry? **Show me the best spot** goes straight to your number one.
@@ -36,7 +36,7 @@ In a hurry? **Show me the best spot** goes straight to your number one.
 
 ## Works best with
 
-- **Pack Rat** or **Auctionator** for auction prices. With both, the newer price counts. Without them, vendor prices are used.
+- **Pack Rat** or **Auctionator** for auction prices. With both, the newer price counts. They also move gold an hour in the list to what your own realm pays. Without them, you see the published figures, and timed runs use vendor prices.
 - **QuestieDB** for more ore and herb spots, and for the ones in Mount Hyjal (Questie uses it too).
 - **Pack Rat** or **Long Overdue** for a walkable way to the trail, over ground you've already covered.
 
@@ -60,6 +60,7 @@ Everything else works without them.
 - **/paydirt spots** and an item shows where to farm it, on your map and minimap
 - **/paydirt share** turns sharing on or off
 - **/paydirt learn** turns learning while you play on or off
+- **/paydirt compass** turns the compass on or off
 - **/paydirt costume** turns Dusty's holiday outfits on or off
 - **/paydirt reset** clears your own results
 

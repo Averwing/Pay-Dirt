@@ -62,7 +62,7 @@ end
 function ns.Score(spot)
   local own = ns.Own(spot)
   if own then return own end
-  return spot.lo * 10000 * (spot.timed and 0.5 or 1)
+  return ns.Pay(spot) * 10000 * (spot.timed and 0.5 or 1)
 end
 
 -- This week's picks, best first; the ones you can't farm yet go to the bottom. Picks for a
@@ -190,6 +190,7 @@ function ns.Pin(spot)
   ns.Say("pin", nil, "map")
   ns.Print("Pinned " .. where .. more .. ".")
   nextPin[spot.id] = n % #spot.pts + 1
+  ns.Guide(spot, id, nil, p[1], p[2])
 end
 
 -- Sessions ----------------------------------------------------------------
@@ -369,11 +370,13 @@ SlashCmdList.PAYDIRT = function(msg)
   elseif msg == "hide" then
     ns.HideTrail()
     ns.HideSpots()
+    ns.Guide()
     ns.Refresh()
     ns.Print("Your map is clear: no trail and no farm spots.")
   elseif msg == "share" then
     PayDirtDB.share = PayDirtDB.share == false
     ns.Print(PayDirtDB.share and "Sharing with other miners is on." or "Sharing with other miners is off.")
+  elseif msg == "compass" then ns.CompassSwitch()
   elseif msg:find("^costume") then ns.Costume(msg:match("^costume%s*(.-)$"))
   elseif msg == "learn" then
     PayDirtDB.learn = PayDirtDB.learn == false
@@ -383,5 +386,5 @@ SlashCmdList.PAYDIRT = function(msg)
     ns.Print("Your saved results are cleared.")
     ns.Refresh()
     ns.Say("reset")
-  else ns.Print("/paydirt opens the list. Also: best, stop, hide (the trail and farm spots), spots (and an item: where to farm it), share (on or off), learn (on or off), costume (on or off), reset, tour.") end
+  else ns.Print("/paydirt opens the list. Also: best, stop, hide (the trail and farm spots), spots (and an item: where to farm it), share (on or off), learn (on or off), compass (on or off), costume (on or off), reset, tour.") end
 end

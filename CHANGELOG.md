@@ -1,5 +1,15 @@
 # Pay Dirt! - Changelog
 
+## v1.0.8
+
+**Release name:** Pay Dirt! v1.0.8
+
+- New: 44 more places to farm, most of them for levels 5 to 30, for Horde and Alliance. Starter copper and herb loops included.
+- New: a small compass. Press Trail or Pin and its arrow leads you to the trail, then along it, turn by turn. Drag it where you like. /paydirt compass turns it off or on.
+- New: gold an hour at your own realm's prices. When Pack Rat or Auctionator knows what the herbs, ore or drops sell for near you, the list shows it and sorts by it.
+- New: dungeon runs are counted. From the second run, chat tells you how many of your five an hour you have used, and when the next one opens up.
+- Close the game completely before you update. A /reload is not enough this time.
+
 ## v1.0.7
 
 **Release name:** Pay Dirt! v1.0.7

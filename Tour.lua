@@ -8,7 +8,7 @@ local STEPS = {
   { pose = 1, at = { 20, 202, 562, 50 }, title = "Yer best spot",
     text = "The best farm fer yer level, class and professions sits right up top. Point at any spot to see what it drops." },
   { pose = 3, at = { 457, 209, 64, 38 }, title = "Trail",
-    text = "Press it and I'll draw the way on yer map. " .. RED .. "Red|r is the main trail, " .. YELLOW .. "yellow|r is a bonus loop, and " .. TEAL .. "teal|r leads ya there." },
+    text = "Press it and I'll draw the way on yer map. " .. RED .. "Red|r is the main trail, " .. YELLOW .. "yellow|r is a bonus loop, and " .. TEAL .. "teal|r leads ya there. Or just follow the little compass!" },
   { pose = 2, at = { 515, 209, 72, 38 }, title = "Start",
     text = "Press it when ya start farmin', and again when yer done. After ten minutes, yer own gold an hour goes in the ledger." },
   { pose = 0, at = { 210, 527, 200, 38 }, title = "In a hurry?",

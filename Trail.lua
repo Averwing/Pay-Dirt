@@ -20,11 +20,12 @@ function ns.World(map, x, y)
   local north, west = pos:GetXY()
   return continent, north, west
 end
-local function standing()
+function ns.Standing()
   local north, west, _, continent = UnitPosition("player")
   if hidden(north) or hidden(west) or not north or not west then return end
   return continent, north, west
 end
+local standing = ns.Standing
 function ns.PlayerOn(map)
   local pos = map and C_Map.GetPlayerMapPosition(map, "player")
   if not pos then return end
@@ -45,7 +46,7 @@ function ns.TrailsFor(spot)
   if ns.trails[spot.id] then
     local lists = {}
     for i, flat in ipairs(ns.trails[spot.id]) do lists[i] = unflat(flat) end
-    out[1] = { title = "Dusty's trail", lists = lists, silver = spot.lo * (spot.timed and 50 or 100) }
+    out[1] = { title = "Dusty's trail", lists = lists, silver = ns.Pay(spot) * (spot.timed and 50 or 100) }
   end
   local own, other = PayDirtDB.paths[spot.id], PayDirtDB.shared[spot.id]
   if own then out[#out + 1] = { title = "your own trail, " .. ns.Coins(own.silver * 100) .. " an hour", lists = { unflat(own) }, silver = own.silver } end
@@ -78,6 +79,7 @@ end
 
 function ns.ActiveTrail() return active and active.spot.id, active and active.last end
 function ns.HideTrail()
+  if active then ns.Guide() end
   active, dirty = nil, true
   if ns.minimapTrail then ns.minimapTrail() end
 end
@@ -100,6 +102,7 @@ function ns.ShowTrail(spot, keep)
     end
   end
   dirty = true
+  ns.Guide(spot, active.continent, active.world[1])
   if ns.ActiveSpots() then ns.HideSpots() end -- one thing on the map at a time
   ns.Say("trail", nil, "map")
   ns.Print(("%s, %s: showing %s."):format(spot.name, spot.zone, list[turn].title))
