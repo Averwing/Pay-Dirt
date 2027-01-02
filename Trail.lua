@@ -430,12 +430,19 @@ local function clip(x1, y1, x2, y2)
   local from, to = math.max(0, (-b - root) / (2 * a)), math.min(1, (-b + root) / (2 * a))
   if from < to then return from, to end
 end
+-- Ear Licker draws its own path here, to a customer or helper. One path at a time.
+local function theirPath()
+  local theirs = type(EarLickerAPI) == "table" and EarLickerAPI.Guiding
+  if type(theirs) ~= "function" then return false end
+  local ok, guiding = pcall(theirs)
+  return ok and guiding and true or false
+end
 function ns.minimapTrail()
   local used = 0
   local continent, pn, pw = standing()
   local radius = C_Minimap and C_Minimap.GetViewRadius and C_Minimap.GetViewRadius()
   local facing = GetCVarBool("rotateMinimap") and GetPlayerFacing() or nil
-  if active and continent == active.continent and radius and radius > 0 and not hidden(facing) then
+  if active and continent == active.continent and radius and radius > 0 and not hidden(facing) and not theirPath() then
     local cos, sin = facing and math.cos(facing) or 1, facing and math.sin(facing) or 0
     local function at(p)
       local up, right = (p[1] - pn) / radius, (pw - p[2]) / radius

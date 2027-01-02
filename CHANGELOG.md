@@ -1,5 +1,11 @@
 # Pay Dirt! - Changelog
 
+## v1.0.9
+
+**Release name:** Pay Dirt! v1.0.9
+
+- Works with Ear Licker Services 1.6.2. While Ear Licker leads you to a customer or helper, Pay Dirt's trail on the minimap steps aside, so you only see one. It comes back when you arrive.
+
 ## v1.0.8
 
 **Release name:** Pay Dirt! v1.0.8
